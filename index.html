@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пагода</title>
+<style>
+:root, body[data-theme="dawn"]{
+  --bg:#F3ECDD; --bg2:#EDE3CF; --panel:#FBF6EA; --panel2:#F5EEDD;
+  --ink:#33302A; --muted:#8B8374; --accent:#C4553B; --accent-ink:#FFF6EE;
+  --accent-soft:rgba(196,85,59,.13); --rod:#54627A; --base:#C9BFA9;
+  --ok:rgba(123,166,138,.45); --shadow:0 2px 10px rgba(90,70,40,.12);
+}
+body[data-theme="noon"]{
+  --bg:#EDF3EA; --bg2:#E2EBDF; --panel:#FAFDF7; --panel2:#EFF5EC;
+  --ink:#2C332C; --muted:#7E8B7E; --accent:#B08050; --accent-ink:#FFF8EF;
+  --accent-soft:rgba(176,128,80,.14); --rod:#4E6E66; --base:#BCCBC0;
+  --ok:rgba(110,160,130,.45); --shadow:0 2px 10px rgba(50,80,60,.12);
+}
+body[data-theme="dusk"]{
+  --bg:#232733; --bg2:#1E222C; --panel:#2C3140; --panel2:#333949;
+  --ink:#E8E2D4; --muted:#9AA0B0; --accent:#D4A853; --accent-ink:#2A2416;
+  --accent-soft:rgba(212,168,83,.16); --rod:#7C8AA5; --base:#4A5163;
+  --ok:rgba(150,170,120,.35); --shadow:0 2px 10px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  background:var(--bg); color:var(--ink); transition:background .4s,color .4s;
+}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── Верхняя панель ── */
+#topbar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px clamp(10px,2.5vw,22px);position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb, var(--panel) 88%, transparent);
+  background:var(--panel);box-shadow:var(--shadow);
+}
+.brand{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--accent);margin-right:4px}
+.res{display:flex;flex-direction:column;line-height:1.15;min-width:64px}
+.res span{font-size:11px;color:var(--muted)}
+.res b{font-size:15px;font-variant-numeric:tabular-nums;cursor:help}
+#floorBadge{
+  font-size:13px;color:var(--muted);padding:5px 12px;border-radius:999px;
+  background:var(--panel2);white-space:nowrap;
+}
+.spacer{flex:1}
+.btn{
+  background:var(--panel2);color:var(--ink);border:1px solid transparent;
+  border-radius:12px;padding:8px 14px;font-size:14px;transition:filter .15s,opacity .15s;
+}
+.btn:hover{filter:brightness(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:5px 10px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:default}
+.iconbtn{
+  width:38px;height:38px;border-radius:11px;border:1px solid transparent;
+  background:var(--panel2);display:flex;align-items:center;justify-content:center;color:var(--ink);
+}
+.iconbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── Баннер коана ── */
+#koanBanner{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+  margin:10px auto 0;width:min(720px,94vw);padding:8px 14px;border-radius:14px;
+  background:var(--accent-soft);color:var(--ink);font-size:14px;
+}
+#koanText{flex:1;min-width:200px}
+#koanInfoBtn{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;flex:none;font-weight:600;line-height:1}
+#koanInfo{
+  margin:6px auto 0;width:min(720px,94vw);padding:10px 14px;border-radius:14px;
+  background:var(--accent-soft);color:var(--ink);font-size:13px;line-height:1.5;
+}
+
+/* ── Игровое поле ── */
+main{padding:12px 0 60px}
+#playfield{
+  position:relative;margin:12px auto 0;width:min(720px,94vw);
+  background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
+  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+}
+#playfield .sun{
+  position:absolute;top:18px;right:8%;width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent-soft) 0%,transparent 72%);
+  opacity:.8;pointer-events:none;
+}
+#playfield .hill{
+  position:absolute;bottom:-12%;border-radius:50%;pointer-events:none;opacity:.35;
+}
+#rodsLayer,#diskLayer,#floatLayer{position:absolute;inset:0}
+#diskLayer,#floatLayer{pointer-events:none}
+#diskLayer .disk{pointer-events:auto}
+.rod{position:absolute;top:0;bottom:0;width:30%;cursor:pointer}
+.rod .pole{
+  position:absolute;left:calc(50% - 4px);top:12%;width:8px;bottom:34px;
+  background:var(--rod);border-radius:4px;opacity:.75;transition:opacity .2s;
+}
+.rod .base{
+  position:absolute;left:8%;right:8%;bottom:26px;height:10px;border-radius:5px;
+  background:var(--base);transition:background .2s,box-shadow .2s;
+}
+.rod .fog{
+  position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--muted));
+}
+.rod.locked .fog{opacity:.55}
+.rod.locked .pole{opacity:.3}
+.rod.src .base{background:var(--accent)}
+.rod.tgt-ok .base{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.rod.tgt-no{opacity:.55}
+.rod.tgt-no .pole{opacity:.35}
+.lockBadge{
+  position:absolute;left:50%;top:calc(12% - 30px);transform:translateX(-50%);
+  background:var(--accent);color:var(--accent-ink);
+  padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;
+  box-shadow:var(--shadow);animation:badgePulse 1.6s ease-in-out infinite;
+}
+@keyframes badgePulse{0%,100%{opacity:.95}50%{opacity:.7}}
+@media (prefers-reduced-motion: reduce){ .lockBadge{animation:none} }
+.disk{
+  position:absolute;height:24px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:600;cursor:grab;user-select:none;-webkit-user-select:none;
+  box-shadow:0 2px 5px rgba(30,20,10,.18);transition:left .18s ease,bottom .18s ease,width .25s ease;
+  touch-action:none;
+}
+.disk.quest{box-shadow:0 0 0 2px var(--accent),0 2px 8px rgba(30,20,10,.22)}
+.disk.hidden{filter:grayscale(1) brightness(.82);color:transparent!important}
+.disk.hidden::after{content:"?";position:absolute;color:var(--muted)}
+.disk.golden{box-shadow:0 0 14px rgba(222,178,80,.85),0 2px 5px rgba(30,20,10,.2)}
+.disk.dragging{transition:none;z-index:30;box-shadow:0 8px 18px rgba(30,20,10,.3)}
+.noanim .disk{transition:none}
+#floatLayer{pointer-events:none}
+.float-qi{
+  position:absolute;font-size:14px;font-weight:600;color:var(--accent);
+  animation:floatUp 1.1s ease-out forwards;text-shadow:0 1px 0 var(--panel);
+}
+@keyframes floatUp{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+#hintBar{
+  width:min(720px,94vw);margin:10px auto 0;text-align:center;color:var(--muted);
+  font-size:13.5px;font-style:italic;min-height:20px;
+}
+
+/* ── Церемония ── */
+#ceremony{position:fixed;inset:0;z-index:60;display:none;pointer-events:none}
+#ceremony.on{display:block;pointer-events:auto}
+.petal{
+  position:absolute;width:12px;height:12px;border-radius:60% 60% 60% 8%;
+  background:rgba(226,150,140,.85);animation:petalFly 1.7s ease-out forwards;
+}
+body[data-theme="noon"] .petal{background:rgba(150,200,160,.85)}
+body[data-theme="dusk"] .petal{background:rgba(200,170,120,.8)}
+@keyframes petalFly{
+  0%{opacity:1;transform:translate(0,0) rotate(0)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}
+}
+@media (prefers-reduced-motion: reduce){
+  .disk,.btn,.drawer{transition:none!important}
+  .petal{display:none}
+  .float-qi{animation:none;opacity:.9}
+}
+
+/* ── Панели (шторки) ── */
+#drawerBackdrop{position:fixed;inset:0;background:rgba(20,16,10,.35);z-index:40}
+#drawerBackdrop[hidden]{display:none}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(430px,100vw);z-index:50;
+  background:var(--panel);box-shadow:-8px 0 30px rgba(30,20,10,.2);
+  transform:translateX(102%);transition:transform .26s ease;overflow-y:auto;
+  padding:18px 18px 40px;
+}
+.drawer.open{transform:translateX(0)}
+.drawer h2{font-size:18px;margin-bottom:4px;letter-spacing:.04em}
+.drawer .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.drawerhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tabs{display:flex;gap:8px;margin:10px 0 14px}
+.tabs .btn{flex:1;border-radius:11px}
+.tabs .btn.active{background:var(--accent);color:var(--accent-ink)}
+.shopRow{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
+  background:var(--panel2);margin-bottom:9px;
+}
+.shopRow .info{flex:1;min-width:0}
+.shopRow .name{font-weight:600;font-size:14.5px}
+.shopRow .eff{font-size:12.5px;color:var(--muted);margin-top:2px}
+.shopRow .cost{font-size:12.5px;color:var(--muted);white-space:nowrap;text-align:right}
+.shopRow .cost b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.shopRow .lvl{font-size:12px;color:var(--accent);white-space:nowrap}
+.sectionTitle{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.rebuildCard{background:var(--accent-soft);border-radius:16px;padding:14px;margin-bottom:12px}
+.rebuildCard p{font-size:13.5px;margin:6px 0 10px;color:var(--ink)}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:var(--panel2);border-radius:12px;padding:9px 12px}
+.stat span{display:block;font-size:11.5px;color:var(--muted)}
+.stat b{font-size:15px}
+.achGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ach{background:var(--panel2);border-radius:12px;padding:9px 12px;opacity:.45}
+.ach.got{opacity:1;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.ach b{font-size:13.5px;display:block}
+.ach span{font-size:11.5px;color:var(--muted)}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;font-size:14px}
+.themeBtns{display:flex;gap:8px;flex-wrap:wrap}
+.themeBtns .btn.active{background:var(--accent);color:var(--accent-ink)}
+.themeBtns .btn.locked{opacity:.45;cursor:default}
+textarea.saveBox{
+  width:100%;height:74px;border-radius:12px;border:none;background:var(--panel2);
+  color:var(--ink);padding:8px;font-size:11.5px;font-family:ui-monospace,monospace;resize:none;
+}
+.menuBtns{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+
+/* ── Модальные окна ── */
+.modal{
+  position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+  background:rgba(20,16,10,.45);padding:16px;
+}
+.modal[hidden]{display:none}
+.modal .card{
+  width:min(420px,100%);background:var(--panel);border-radius:20px;padding:20px;
+  box-shadow:0 10px 40px rgba(20,14,6,.35);text-align:center;
+}
+.modal h3{font-size:18px;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--muted);margin:8px 0 14px}
+.modal .big{font-size:22px;font-weight:700;margin:6px 0}
+.modal .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#countdown{font-size:26px;font-weight:700;color:var(--accent);margin:10px 0}
+
+/* ── Тосты ── */
+#toasts{position:fixed;right:14px;bottom:14px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{
+  background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 14px;font-size:13.5px;
+  box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;max-width:78vw;
+}
+.toast.on{opacity:1;transform:translateY(0)}
+
+@media (max-width:640px){
+  #topbar{gap:7px}
+  .brand{display:none}
+  .res{min-width:56px}
+  .res b{font-size:14px}
+  .btn{padding:7px 11px;font-size:13px}
+  #toasts{left:14px;align-items:center}
+  .drawer{width:100vw}
+}
+</style>
+</head>
+<body data-theme="dawn">
+<div id="app">
+  <header id="topbar">
+    <div class="brand" data-i18n="brand">ПАГОДА</div>
+    <div class="res" id="resQi"><span data-i18n="qi">Ци</span><b id="qiVal" title="0">0</b></div>
+    <div class="res" id="resPearl"><span data-i18n="pearl">Жемчуг</span><b id="pearlVal" title="0">0</b></div>
+    <div class="res" id="resKarma" hidden><span data-i18n="karma">Карма</span><b id="karmaVal" title="0">0</b></div>
+    <div id="floorBadge">Этаж 1</div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="soundBtn" aria-label="Звук" data-i18n-aria="aria_sound"></button>
+    <button class="btn" id="shopBtn" data-i18n="shop_title">Магазин</button>
+    <button class="btn" id="menuBtn" data-i18n="menu_title">Меню</button>
+  </header>
+
+  <div id="koanBanner" hidden>
+    <span id="koanText"></span>
+    <button class="btn small" id="koanInfoBtn" aria-label="Что это?">?</button>
+    <button class="btn small" id="koanBtn" data-i18n="koan_start">Начать коан</button>
+    <button class="btn small" id="koanExit" hidden data-i18n="koan_exit">Вернуться к башне</button>
+  </div>
+  <div id="koanInfo" hidden></div>
+
+  <main>
+    <div id="playfield">
+      <div class="sun"></div>
+      <div id="rodsLayer"></div>
+      <div id="diskLayer"></div>
+      <div id="floatLayer"></div>
+    </div>
+    <div id="hintBar"></div>
+  </main>
+</div>
+
+<div id="drawerBackdrop" hidden></div>
+
+<aside id="shop" class="drawer" aria-hidden="true">
+  <div class="drawerhead">
+    <h2 data-i18n="shop_title">Магазин</h2>
+    <button class="iconbtn" id="shopClose" aria-label="Закрыть" data-i18n-aria="aria_close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="tabs">
+    <button class="btn" id="tabQi" data-i18n="tab_qi">Ци</button>
+    <button class="btn" id="tabPearl" data-i18n="tab_pearl">Жемчуг</button>
+    <button class="btn" id="tabAd" data-i18n="tab_ad">Реклама</button>
+    <button class="btn" id="tabKarma" data-i18n="tab_karma">Карма</button>
+  </div>
+  <div id="shopBody"></div>
+</aside>
+
+<aside id="menu" class="drawer" aria-hidden="true">
+  <div class="drawerhead">
+    <h2 data-i18n="menu_title">Меню</h2>
+    <button class="iconbtn" id="menuClose" aria-label="Закрыть" data-i18n-aria="aria_close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="menuBody"></div>
+</aside>
+
+<div id="offlineModal" class="modal" hidden>
+  <div class="card">
+    <h3 data-i18n="off_title">Пока вас не было…</h3>
+    <div id="offlineStats"></div>
+    <div class="row">
+      <button class="btn" id="offlineTake" data-i18n="off_take">Принять</button>
+      <button class="btn primary" id="offlineDouble" data-i18n="off_double">Удвоить · реклама</button>
+    </div>
+  </div>
+</div>
+
+<div id="adOverlay" class="modal" hidden>
+  <div class="card">
+    <h3 id="adTitle" data-i18n="ad_title">Реклама</h3>
+    <p id="adNote" data-i18n="ad_note">Демонстрация: на игровых порталах здесь показывается видео.</p>
+    <div id="countdown">5</div>
+    <div class="row">
+      <button class="btn primary" id="adReward" disabled data-i18n="ad_reward">Забрать награду</button>
+      <button class="btn" id="adSkip" data-i18n="ad_skip">Пропустить</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<div id="ceremony"></div>
+<script>
+'use strict';
+//<<<ENGINE
+// ═══════════════ ДВИЖОК «ПАГОДЫ» (чистая логика, без DOM) ═══════════════
+const CFG = {
+  pearlBase: 10, pearlR: 1.35,                      // жемчуг за этаж: B(n) = 10 × 1,35^(n−1)
+  autoV0: 0.5, autoG: 1.3,                          // автопилот: v(a) = 0,5 × 1,3^a ход./с
+  autoC0: 50, autoCR: 2.2,                          // цена уровня a: 50 × 2,2^a
+  gardenG: 1.2, gardenC0: 80, gardenCR: 2.8,
+  masteryC0: 15, masteryCR: 1.15,
+  calmC0: 100, calmCR: 2, calmMax: 25,
+  viewC0: 150, viewCR: 4, viewMax: 6, offlineBaseCapH: 2, offlineEff: 0.5,
+  karmC0: 0.8, karmE: 1.7,                          // карма: K(N) = ⌊0,8 × (N−4)^1,7⌋
+  legacyC0: 3, legacyCR: 2, legacyMax: 8,
+  flowC0: 8, flowCR: 6, flowMax: 10,
+  spiritC0: 15, spiritCR: 2.5, spiritMax: 10,
+  peaceC0: 10, peaceCR: 3, peaceMax: 5,
+  calmMoves: 12, calmFloor: 0.1,                    // «штиль»: 12 ходов → доход 10 %
+  windEvery: 15, windFor: 3,                        // «Ветер»: каждые 15 ходов, 3 хода
+  koanN: 7, koanPearl: 250,
+};
+const VARIANTS = {
+  fog:     { mult: 1.3  },
+  gold:    { mult: 1.25 },
+  curse:   { mult: 1.4  },
+  scatter: { mult: 1.2  },
+  twins:   { mult: 1.5  },
+  wind:    { mult: 1.35 },
+  pilgrim:  { mult: 1.3  },
+  wanderer: { mult: 1.35 },
+  vows:     { mult: 1.45 },
+};
+// fog выведен из ротации: на сортированном стартовом столбе позиция кольца выдаёт
+// его размер, так что скрытие информации ничего не усложняет; curse и wind —
+// как «надоедливая помеха». Записи в VARIANTS оставлены для доигрывания
+// старых сохранений на этаже с этими вариациями
+const VARIANT_ORDER = ['gold', 'vows', 'pilgrim', 'scatter', 'twins', 'wanderer'];
+
+// ── Локализация (ru / en / zh) ──
+// Текущий язык; по умолчанию русский (тесты и сейвы без выбора языка),
+// при старте UI переопределяет через setLang(): выбор игрока или системный язык.
+let LANG = 'ru';
+const I18N = {
+  game_title:        { ru: 'Пагода', en: 'Pagoda', zh: '宝塔' },
+  brand:             { ru: 'ПАГОДА', en: 'PAGODA', zh: '宝塔' },
+  qi:                { ru: 'Ци', en: 'Qi', zh: '气' },
+  pearl:             { ru: 'Жемчуг', en: 'Pearls', zh: '珍珠' },
+  karma:             { ru: 'Карма', en: 'Karma', zh: '业力' },
+  pearl_gen:         { ru: 'жемчуга', en: 'pearls', zh: '珍珠' },
+  karma_gen:         { ru: 'кармы', en: 'karma', zh: '业力' },
+  badge_floor:       { ru: 'Этаж {0}', en: 'Floor {0}', zh: '第 {0} 层' },
+  badge_koan:        { ru: 'Коан · {0} дисков', en: 'Koan · {0} disks', zh: '公案 · {0} 个盘' },
+  shop_title:        { ru: 'Магазин', en: 'Shop', zh: '商店' },
+  menu_title:        { ru: 'Меню', en: 'Menu', zh: '菜单' },
+  aria_sound:        { ru: 'Звук', en: 'Sound', zh: '声音' },
+  aria_close:        { ru: 'Закрыть', en: 'Close', zh: '关闭' },
+  tab_qi:            { ru: 'Ци', en: 'Qi', zh: '气' },
+  tab_pearl:         { ru: 'Жемчуг', en: 'Pearls', zh: '珍珠' },
+  tab_ad:            { ru: 'Реклама', en: 'Ads', zh: '广告' },
+  tab_karma:         { ru: 'Карма', en: 'Karma', zh: '业力' },
+  koan_start:        { ru: 'Начать коан', en: 'Start the koan', zh: '开始公案' },
+  koan_exit:         { ru: 'Вернуться к башне', en: 'Return to the tower', zh: '回到宝塔' },
+  koan_done:         { ru: 'Коан дня решён. Возвращайтесь завтра — гора подождёт.', en: 'Koan of the day solved. Come back tomorrow — the mountain will wait.', zh: '每日公案已解。明天再来 — 山会等你。' },
+  koan_today:        { ru: 'Коан дня: {0} на {1} дисках · {2} жемчуга', en: 'Koan of the day: {0} on {1} disks · {2} pearls', zh: '每日公案：{0} · {1} 个盘 · {2} 珍珠' },
+  koan_hint:         { ru: 'Коан (яп. 公案 — «публичное дело») — парадоксальная загадка дзен-буддизма, не решаемая логикой: ответ приходит озарением. Здесь это ежедневная бонус-башня, которую можно пройти один раз в сутки.', en: 'A kōan (Japanese 公案, “public case”) is a paradoxical Zen riddle that logic cannot solve — the answer comes as an insight. Here it is the daily bonus tower, playable once per day.', zh: '公案（日语「公案」，原义「公开案例」）是禅宗的悖论式谜题，无法用逻辑解开，答案来自顿悟。这里是每日奖励塔，每天可挑战一次。' },
+  koan_info:         { ru: 'Что это?', en: 'What is this?', zh: '这是什么？' },
+  off_title:         { ru: 'Пока вас не было…', en: 'While you were away…', zh: '您不在的时候…' },
+  off_take:          { ru: 'Принять', en: 'Collect', zh: '收下' },
+  off_double:        { ru: 'Удвоить · реклама', en: 'Double with an ad', zh: '翻倍 · 看广告' },
+  off_qi:            { ru: '+{0} Ци', en: '+{0} Qi', zh: '+{0} 气' },
+  off_pearl:         { ru: '+{0} жемчуга', en: '+{0} pearls', zh: '+{0} 珍珠' },
+  off_towers:        { ru: 'Собрано башен: {0}', en: 'Towers built: {0}', zh: '建成的塔：{0}' },
+  off_partial:       { ru: ' · недостроенная продвинулась на {0} {1}', en: ' · the unfinished tower advanced by {0} {1}', zh: ' · 未完成的塔前进了 {0} {1}' },
+  off_auto:          { ru: ' · автопилот работал {0} с эффективностью 50 %', en: ' · the autopilot ran {0} at 50% efficiency', zh: ' · 自动求解运行了 {0}，效率 50 %' },
+  ad_title:          { ru: 'Реклама', en: 'Advertisement', zh: '广告' },
+  ad_note:           { ru: 'Демонстрация: на игровых порталах здесь показывается видео.', en: 'Demo: on real game portals a video plays here.', zh: '演示：在真实的游戏门户中此处播放视频。' },
+  ad_reward:         { ru: 'Забрать награду', en: 'Claim reward', zh: '领取奖励' },
+  ad_skip:           { ru: 'Пропустить', en: 'Skip', zh: '跳过' },
+  v_fog:             { ru: 'Туман', en: 'Fog', zh: '迷雾' },
+  v_gold:            { ru: 'Золотой диск', en: 'Golden Disk', zh: '金盘' },
+  v_curse:           { ru: 'Проклятый стержень', en: 'Cursed Rod', zh: '诅咒之柱' },
+  v_scatter:         { ru: 'Разворошённая башня', en: 'Scattered Tower', zh: '散乱之塔' },
+  v_twins:           { ru: 'Двойня', en: 'Twins', zh: '双生环' },
+  v_wind:            { ru: 'Ветер', en: 'Wind', zh: '风' },
+  v_pilgrim:         { ru: 'Паломник', en: 'Pilgrim', zh: '朝圣者' },
+  v_wanderer:        { ru: 'Странник', en: 'Wanderer', zh: '云游者' },
+  v_vows:            { ru: 'Двойной обет', en: 'Double Vow', zh: '双重誓言' },
+  hint_koan:         { ru: 'Коан дня: решите эту башню — награда ждёт, основная башня сохранена.', en: 'Koan of the day: solve this tower — the reward awaits; your main tower is safe.', zh: '每日公案：解开这座塔即可获得奖励，主塔进度不受影响。' },
+  hint_main:         { ru: 'Кликните стержень-источник, затем стержень-цель · клавиши 1 / 2 / 3', en: 'Click a source rod, then a target rod · keys 1 / 2 / 3', zh: '点击源柱，再点击目标柱 · 数字键 1 / 2 / 3' },
+  hint_target:       { ru: 'Теперь выберите стержень-цель · Esc — отмена', en: 'Now choose the target rod · Esc to cancel', zh: '现在选择目标柱 · Esc 取消' },
+  hint_auto:         { ru: ' · автопилот {0}', en: ' · autopilot {0}', zh: ' · 自动求解 {0}' },
+  quest_pilgrim:     { ru: 'Паломник: диск {0} обязан побывать на среднем стержне', en: 'Pilgrim: disk {0} must visit the middle rod', zh: '朝圣者：{0} 号盘必须到过中柱' },
+  quest_wanderer:    { ru: 'Странник: диск {0} обязан вернуться на левый стержень', en: 'Wanderer: disk {0} must return to the left rod', zh: '云游者：{0} 号盘必须回到左柱' },
+  badge_curse:       { ru: 'Проклятие · спадёт через {0} {1}', en: 'Curse · lifts in {0} {1}', zh: '诅咒 · 还有 {0} {1} 解除' },
+  badge_wind:        { ru: 'Ветер · ещё {0} {1}', en: 'Wind · {0} {1} left', zh: '风 · 剩余 {0} {1}' },
+  toast_curse:       { ru: 'Проклятый стержень — спадёт через {0} {1}; ходы где угодно уменьшают счёт', en: 'The cursed rod — it lifts in {0} {1}; any move anywhere reduces the counter', zh: '被诅咒的柱 — {0} {1} 后解除；任意移动都会减少计数' },
+  toast_wind_click:  { ru: 'Ветер закрыл стержень — спадёт через {0} {1}; ходы где угодно уменьшают счёт', en: 'The wind sealed the rod — it lifts in {0} {1}; any move anywhere reduces the counter', zh: '风封闭了柱 — {0} {1} 后解除；任意移动都会减少计数' },
+  toast_floor:       { ru: 'Этаж {0} собран · +{1} жемчуга', en: 'Floor {0} built · +{1} pearls', zh: '第 {0} 层建成 · +{1} 珍珠' },
+  toast_perfect:     { ru: ' · медитация безупречна', en: ' · meditation flawless', zh: ' · 冥想无瑕' },
+  toast_ach:         { ru: 'Достижение: {0} — {1}', en: 'Achievement: {0} — {1}', zh: '成就：{0} — {1}' },
+  toast_med:         { ru: 'Достижение: Медитация — этаж без лишних ходов', en: 'Achievement: Meditation — a floor without extra moves', zh: '成就：冥想 — 无多余步数的一层' },
+  theme_noon_open:   { ru: 'Открыта тема «Полдень» (в меню)', en: 'Theme “Noon” unlocked (in the menu)', zh: '已解锁主题「正午」（在菜单中）' },
+  theme_dusk_open:   { ru: 'Открыта тема «Сумерки» (в меню)', en: 'Theme “Dusk” unlocked (in the menu)', zh: '已解锁主题「黄昏」（在菜单中）' },
+  toast_koan_done:   { ru: 'Коан решён · +{0} жемчуга', en: 'Koan solved · +{0} pearls', zh: '公案已解 · +{0} 珍珠' },
+  toast_pilgrim:     { ru: 'Обет исполнен — особое кольцо на месте, башне можно завершаться', en: 'The vow is fulfilled — the special disk is in place; the tower may now complete', zh: '誓言已成 — 特殊环已就位，塔可以完成了' },
+  toast_wind:        { ru: 'Ветер запер стержень {0} на {1} {2} — с него нельзя брать и на него нельзя класть', en: 'Wind sealed rod {0} for {1} {2} — nothing can be taken from it or placed on it', zh: '风封闭了 {0} 号柱，持续 {1} {2} — 不能从该柱取盘，也不能放盘' },
+  toast_unwind:      { ru: 'Запертый стержень освободился раньше срока', en: 'The sealed rod freed up early', zh: '封闭的柱提前解除' },
+  toast_vow_blocked: { ru: 'Башня собрана, но обет не исполнен — выкопайте особое кольцо и занесите на нужный стержень', en: 'The tower is assembled but a vow is unfulfilled — dig out the special disk and carry it to the required rod', zh: '塔已拼好，但誓言未成 — 挖出特殊环，放到指定的柱上' },
+  welcome:           { ru: 'Добро пожаловать в Пагоду. Перекладывайте диски — каждый ход даёт Ци', en: 'Welcome to the Pagoda. Move the disks — every move yields Qi', zh: '欢迎来到宝塔。移动盘 — 每一步都会产生气' },
+  shop_qi_section:   { ru: 'Доход Ци', en: 'Qi income', zh: '气收益' },
+  shop_pearl_section:{ ru: 'Автоматика и жемчуг', en: 'Automation & pearls', zh: '自动化与珍珠' },
+  shop_ad_section:   { ru: 'Дары ветра · реклама по вашему выбору', en: 'Gifts of the wind · ads by your choice', zh: '风之馈赠 · 由您选择的广告' },
+  shop_karma_section:{ ru: 'Постоянные улучшения за Карму', en: 'Permanent upgrades for Karma', zh: '用业力购买的永久强化' },
+  shop_prestige_sec: { ru: 'Пересборка пагоды', en: 'Pagoda rebuild', zh: '宝塔重塑' },
+  up_mastery:        { ru: 'Мастерство руки', en: 'Mastery of Hands', zh: '手法' },
+  up_mastery_now:    { ru: 'Ци за ход {0}', en: 'Qi per move {0}', zh: '每步气 {0}' },
+  up_calm:           { ru: 'Спокойствие', en: 'Serenity', zh: '平静' },
+  eff_all_income_now:{ ru: 'весь доход {0}', en: 'all income {0}', zh: '全部收益 {0}' },
+  up_auto:           { ru: 'Автопилот', en: 'Autopilot', zh: '自动求解' },
+  up_auto_unlock:    { ru: 'открыть: башня решается сама, {0} ход./с', en: 'unlock: the tower solves itself, {0} moves/s', zh: '解锁：宝塔自行求解，{0} 步/秒' },
+  unit_rate:         { ru: 'ход./с', en: 'moves/s', zh: '步/秒' },
+  up_garden:         { ru: 'Сад камней', en: 'Rock Garden', zh: '石园' },
+  up_garden_now:     { ru: 'жемчуг за этаж {0}', en: 'pearls per floor {0}', zh: '每层珍珠 {0}' },
+  up_view:           { ru: 'Долгий взгляд', en: 'Long Gaze', zh: '远望' },
+  up_view_now:       { ru: 'оффлайн-кап {0} ч', en: 'offline cap {0} h', zh: '离线上限 {0} 小时' },
+  ad_gust:           { ru: 'Порыв ветра', en: 'Gust of Wind', zh: '一阵风' },
+  ad_gust_name_cd:   { ru: 'Порыв ветра · ×3 Ци на 3 мин', en: 'Gust of Wind · ×3 Qi for 3 min', zh: '一阵风 · 气 ×3，持续 3 分钟' },
+  ad_gust_active:    { ru: 'активно, осталось {0}', en: 'active, {0} left', zh: '生效中，剩余 {0}' },
+  ad_gust_eff:       { ru: '×3 к доходу Ци на 3 минуты', en: '×3 Qi income for 3 minutes', zh: '气收益 ×3，持续 3 分钟' },
+  ad_cooldown:       { ru: 'готово через {0}', en: 'ready in {0}', zh: '{0} 后可用' },
+  ad_gift:           { ru: 'Дар предков', en: "Ancestors' Gift", zh: '先祖之赠' },
+  ad_gift_name_cd:   { ru: 'Дар предков · 30 мин автопилота', en: "Ancestors' Gift · 30 min of autopilot", zh: '先祖之赠 · 30 分钟自动求解' },
+  ad_gift_eff:       { ru: '30 минут автопилота мгновенно', en: '30 minutes of autopilot instantly', zh: '立即获得 30 分钟自动求解' },
+  ad_sleep:          { ru: 'Тёплый сон', en: 'Warm Sleep', zh: '温暖之眠' },
+  ad_sleep_eff:      { ru: 'удвоенный сбор в окне оффлайн-возврата', en: 'double collection in the offline-return window', zh: '离线回归窗口内收集翻倍' },
+  ad_sleep_btn:      { ru: 'В окне возврата', en: 'In the return window', zh: '在回归窗口中' },
+  ad_koan2:          { ru: 'Второй коан', en: 'Second Koan', zh: '第二公案' },
+  ad_koan2_eff:      { ru: '+{0} жемчуга к награде коана', en: '+{0} pearls to the koan reward', zh: '公案奖励 +{0} 珍珠' },
+  ad_koan2_used:     { ru: 'использовано сегодня', en: 'used today', zh: '今天已使用' },
+  ad_koan2_wait:     { ru: 'появится после решения коана', en: 'unlocks after solving the koan', zh: '解开公案后出现' },
+  btn_watch:         { ru: 'Смотреть', en: 'Watch', zh: '观看' },
+  btn_later:         { ru: 'Позже', en: 'Later', zh: '稍后' },
+  btn_active:        { ru: 'Активно', en: 'Active', zh: '生效中' },
+  btn_buy:           { ru: 'Купить', en: 'Buy', zh: '购买' },
+  btn_max:           { ru: 'макс.', en: 'max.', zh: '满级' },
+  lvl:               { ru: 'ур. {0}', en: 'lv. {0}', zh: '等级 {0}' },
+  lvl_of:            { ru: 'ур. {0} / {1}', en: 'lv. {0} / {1}', zh: '等级 {0} / {1}' },
+  pres_title:        { ru: 'Начать заново — обрести Карму', en: 'Start over — gain Karma', zh: '从头再来 — 获得业力' },
+  pres_p1:           { ru: 'Ци, жемчуг и улучшения этажа обнулятся, башни вернутся к началу. Взамен — Карма по формуле K(N) = ⌊0,8 × (N − 4)^1,7⌋ от рекорда этого прохождения.', en: 'Qi, pearls and floor upgrades reset, and the towers return to the start. In exchange — Karma by the formula K(N) = ⌊0,8 × (N − 4)^1,7⌋ of this run’s record.', zh: '气、珍珠和层内强化将清零，塔回到起点。作为回报 — 按本次纪录以公式 K(N) = ⌊0,8 × (N − 4)^1,7⌋ 获得业力。' },
+  pres_locked:       { ru: 'Рекорд прохождения: {0} · Пересборка откроется на 6-м этаже.', en: 'Run record: {0} · Rebuild unlocks on floor 6.', zh: '本次纪录：{0} · 重塑将在第 6 层解锁。' },
+  pres_reward:       { ru: 'Рекорд прохождения: {0} · награда: {1} кармы', en: 'Run record: {0} · reward: {1} karma', zh: '本次纪录：{0} · 奖励：{1} 业力' },
+  btn_prestige:      { ru: 'Пересборка', en: 'Rebuild', zh: '重塑' },
+  btn_prestige_conf: { ru: 'Точно? Нажмите ещё раз', en: 'Sure? Click again', zh: '确定吗？请再点一次' },
+  btn_unavailable:   { ru: 'Недоступно', en: 'Unavailable', zh: '暂不可用' },
+  karma_legacy:      { ru: 'Наследие мастеров', en: 'Masters’ Legacy', zh: '大师遗产' },
+  karma_legacy_now:  { ru: 'Мастерство после Пересборки: {0}', en: 'Mastery after Rebuild: {0}', zh: '重塑后的手法：{0}' },
+  karma_flow:        { ru: 'Вечный поток', en: 'Eternal Flow', zh: '永恒之流' },
+  karma_spirit:      { ru: 'Дух автопилота', en: 'Spirit of Autopilot', zh: '自动之魂' },
+  karma_spirit_e1:   { ru: 'автопилот после Пересборки: открыт → ур. {0} ({1} ход./с)', en: 'autopilot after Rebuild: unlocked → lv. {0} ({1} moves/s)', zh: '重塑后的自动求解：已解锁 → 等级 {0}（{1} 步/秒）' },
+  karma_spirit_now:  { ru: 'автопилот после Пересборки: ур. {0} ({1} ход./с)', en: 'autopilot after Rebuild: lv. {0} ({1} moves/s)', zh: '重塑后的自动求解：等级 {0}（{1} 步/秒）' },
+  karma_peace:       { ru: 'Внутренний покой', en: 'Inner Peace', zh: '内在平静' },
+  karma_peace_now:   { ru: 'старт после Пересборки: этаж {0}', en: 'start after Rebuild: floor {0}', zh: '重塑后从第 {0} 层开始' },
+  stat_title:        { ru: 'Статистика', en: 'Statistics', zh: '统计' },
+  stat_moves:        { ru: 'Всего ходов', en: 'Total moves', zh: '总步数' },
+  stat_towers:       { ru: 'Башен собрано', en: 'Towers built', zh: '建成塔数' },
+  stat_record:       { ru: 'Рекорд этажа', en: 'Floor record', zh: '最高层数' },
+  stat_prestiges:    { ru: 'Престижей', en: 'Rebuilds', zh: '重塑次数' },
+  stat_karma:        { ru: 'Получено кармы', en: 'Karma earned', zh: '累计业力' },
+  stat_days:         { ru: 'Дней практики', en: 'Days of practice', zh: '练习天数' },
+  stat_koans:        { ru: 'Коанов решено', en: 'Koans solved', zh: '已解公案' },
+  stat_auto:         { ru: 'Автопилот', en: 'Autopilot', zh: '自动求解' },
+  stat_auto_off:     { ru: 'не открыт', en: 'not unlocked', zh: '未解锁' },
+  ach_title:         { ru: 'Достижения', en: 'Achievements', zh: '成就' },
+  ach_first_n:       { ru: 'Первая пагода', en: 'First Pagoda', zh: '第一座宝塔' },
+  ach_first_d:       { ru: 'Собрать первую башню', en: 'Build the first tower', zh: '建成第一座塔' },
+  ach_moves1k_n:     { ru: 'Тысяча ходов', en: 'Thousand Moves', zh: '千步' },
+  ach_moves1k_d:     { ru: '1000 ходов суммарно', en: '1000 moves in total', zh: '累计 1000 步' },
+  ach_keeper_n:      { ru: 'Смотритель', en: 'Keeper', zh: '守塔人' },
+  ach_keeper_d:      { ru: 'Дойти до 10-го этажа', en: 'Reach floor 10', zh: '到达第 10 层' },
+  ach_rebuild_n:     { ru: 'Пересборка', en: 'Rebuild', zh: '重塑' },
+  ach_rebuild_d:     { ru: 'Провести первую Пересборку', en: 'Perform the first Rebuild', zh: '完成第一次重塑' },
+  ach_ten_n:         { ru: 'Десять башен', en: 'Ten Towers', zh: '十座塔' },
+  ach_ten_d:         { ru: 'Собрать 10 башен', en: 'Build 10 towers', zh: '建成 10 座塔' },
+  ach_koan1_n:       { ru: 'Коан', en: 'Koan', zh: '公案' },
+  ach_koan1_d:       { ru: 'Решить Коан дня', en: 'Solve the daily koan', zh: '解开每日公案' },
+  ach_medit_n:       { ru: 'Медитация', en: 'Meditation', zh: '冥想' },
+  ach_medit_d:       { ru: 'Этаж без неоптимальных ходов', en: 'A floor without suboptimal moves', zh: '一层没有任何多余步数' },
+  set_title:         { ru: 'Настройки', en: 'Settings', zh: '设置' },
+  set_sound:         { ru: 'Звук', en: 'Sound', zh: '声音' },
+  set_sound_on:      { ru: 'Включён', en: 'On', zh: '已开启' },
+  set_sound_off:     { ru: 'Выключен', en: 'Off', zh: '已关闭' },
+  set_theme:         { ru: 'Тема', en: 'Theme', zh: '主题' },
+  theme_dawn:        { ru: 'Рассвет', en: 'Dawn', zh: '拂晓' },
+  theme_noon:        { ru: 'Полдень', en: 'Noon', zh: '正午' },
+  theme_dusk:        { ru: 'Сумерки', en: 'Dusk', zh: '黄昏' },
+  theme_noon_req:    { ru: 'за Пересборку', en: 'for a Rebuild', zh: '需重塑' },
+  theme_dusk_req:    { ru: 'за 10 башен', en: 'for 10 towers', zh: '需10塔' },
+  lock_noon_toast:   { ru: 'Тема «Полдень» откроется после первой Пересборки', en: 'The “Noon” theme unlocks after the first Rebuild', zh: '主题「正午」将在完成第一次重塑后解锁' },
+  lock_dusk_toast:   { ru: 'Тема «Сумерки» откроется после десятой собранной башни', en: 'The “Dusk” theme unlocks after the tenth tower built', zh: '主题「黄昏」将在建成第十座塔后解锁' },
+  set_lang:          { ru: 'Язык', en: 'Language', zh: '语言' },
+  save_title:        { ru: 'Сохранение', en: 'Saving', zh: '存档' },
+  save_export:       { ru: 'Экспорт кода сохранения', en: 'Export save code', zh: '导出存档代码' },
+  save_ph1:          { ru: 'Код появится здесь', en: 'The code will appear here', zh: '代码将显示在这里' },
+  save_copy:         { ru: 'Скопировать код', en: 'Copy code', zh: '复制代码' },
+  save_import:       { ru: 'Импортировать', en: 'Import', zh: '导入' },
+  save_ph2:          { ru: 'Вставьте код сохранения', en: 'Paste the save code', zh: '粘贴存档代码' },
+  save_reset:        { ru: 'Начать заново', en: 'Start over', zh: '从头开始' },
+  save_reset_conf:   { ru: 'Точно? Сотрётся всё!', en: 'Sure? Everything will be erased!', zh: '确定吗？一切都会被抹去！' },
+  menu_footer:       { ru: 'Пагода · инкрементальная игра по дизайн-документу v1.0 · сохраняется автоматически', en: 'Pagoda · an incremental game per the v1.0 design document · saves automatically', zh: '宝塔 · 依据 v1.0 设计文档的放置类游戏 · 自动保存' },
+  toast_gust:        { ru: 'Ци ×3 на 3 минуты', en: 'Qi ×3 for 3 minutes', zh: '气 ×3，持续 3 分钟' },
+  toast_gift:        { ru: 'Дар предков: +{0} Ци, +{1} жемчуга', en: "Ancestors' Gift: +{0} Qi, +{1} pearls", zh: '先祖之赠：+{0} 气，+{1} 珍珠' },
+  toast_koan2:       { ru: 'Второй коан: +{0} жемчуга', en: 'Second koan: +{0} pearls', zh: '第二公案：+{0} 珍珠' },
+  toast_prestige:    { ru: 'Пересборка: +{0} кармы. Пагода ждёт новых дисков', en: 'Rebuild: +{0} karma. The pagoda awaits new disks', zh: '重塑：+{0} 业力。宝塔等待新的盘' },
+  toast_copied:      { ru: 'Код скопирован', en: 'Code copied', zh: '代码已复制' },
+  toast_imported:    { ru: 'Сохранение загружено', en: 'Save loaded', zh: '存档已载入' },
+  toast_badcode:     { ru: 'Код не распознан', en: 'Code not recognized', zh: '代码无法识别' },
+  toast_paste:       { ru: 'Вставьте код сохранения', en: 'Paste the save code', zh: '请先粘贴存档代码' },
+  toast_reset_done:  { ru: 'Пагода отстроена заново', en: 'The pagoda has been rebuilt anew', zh: '宝塔已重建' },
+  float_qi:          { ru: '+{0} Ци', en: '+{0} Qi', zh: '+{0} 气' },
+};
+// t('key', a0, a1, …): строка текущего языка с подстановками {0}, {1}, …
+// Нет ключа/перевода — откат на русский, затем на сам ключ (видно пропуск в словаре).
+function t(key) {
+  const e = I18N[key];
+  let s = e ? (e[LANG] || e.ru || key) : key;
+  for (let i = 1; i < arguments.length; i++) {
+    s = s.split('{' + (i - 1) + '}').join(String(arguments[i]));
+  }
+  return s;
+}
+function variantName(v) { return t('v_' + v); }
+// системный язык; без navigator (node-тесты) — английский как фолбэк
+function detectLang() {
+  try {
+    const l = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+    if (l.indexOf('ru') === 0) return 'ru';
+    if (l.indexOf('zh') === 0) return 'zh';
+  } catch (e) { /* navigator недоступен */ }
+  return 'en';
+}
+
+function H(n) { return Math.pow(2, n) - 1; }
+function G(n) { return Math.pow(2, n + 1) - n - 2; }
+function B(n) { return Math.floor(CFG.pearlBase * Math.pow(CFG.pearlR, n - 1)); }
+function K(N) { return N >= 6 ? Math.floor(CFG.karmC0 * Math.pow(N - 4, CFG.karmE)) : 0; }
+function variantForFloor(n) {
+  if (n < 4 || n % 4 !== 0) return null;
+  return VARIANT_ORDER[(Math.floor(n / 4) - 1) % VARIANT_ORDER.length];
+}
+function rand(n) { return Math.floor(Math.random() * n); }
+function todayStr(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+// ── Состояние ──
+function newState() {
+  return {
+    v: 1, qi: 0, pearl: 0, karma: 0,
+    up:  { mastery: 0, calm: 0, auto: -1, garden: 0, view: 0 }, // auto: −1 = не открыт
+    kup: { legacy: 0, flow: 0, spirit: 0, peace: 0 },
+    floor: 1, runRecord: 1, record: 1,
+    towers: 0, prestiges: 0, totalMoves: 0, karmaEarned: 0,
+    days: [], ach: {}, koanDoneDate: null, koanCount: 0, koan2Date: null,
+    settings: { sound: true, volume: 0.6, theme: 'dawn', lang: null }, // lang: null = системный
+    ad: { gust: 0, gift: 0 },
+    qiBuffUntil: 0,
+    lastSeen: Date.now(),
+    // контекст текущей башни
+    floorMoves: 0, rods: null, diskSizes: [], variant: null, golden: -1,
+    hidden: [], fogRevealed: 0, curse: null, vows: null,
+    windLeft: 0, windRod: -1, calmCount: 0, calmPair: '',
+    lastPerfect: false,
+    koan: null,          // контекст коана (та же структура башни)
+    events: [],
+  };
+}
+
+// ── Формирование башни ──
+function setupTower(ctx, n, variant) {
+  ctx.variant = variant || null;
+  ctx.floorMoves = 0;
+  ctx.windLeft = 0; ctx.windRod = -1; ctx.curse = null;
+  ctx.calmCount = 0; ctx.calmPair = ''; ctx.fogRevealed = 0; ctx.detour = false; ctx.vows = null;
+  const twins = ctx.variant === 'twins';
+  const sizes = [];
+  for (let i = 1; i <= n; i++) sizes.push(twins ? Math.ceil(i / 2) : i);
+  ctx.diskSizes = sizes;
+  ctx.rods = [[], [], []];
+  if (ctx.variant === 'scatter') scatterDisks(ctx);
+  else for (let i = n - 1; i >= 0; i--) ctx.rods[0].push(i); // сверху — диск размера 1
+  // Золотой диск — диск среднего размера (ходит часто, заметен)
+  const gm = Math.max(1, Math.round(n / 2));
+  ctx.golden = ctx.variant === 'gold' ? sizes.indexOf(gm) : -1;
+  // Туман — скрыта случайная треть дисков, вперемешку с видимыми: силуэт
+  // не выдаёт размер, узнавать приходится по мере раскрытия и по отказам ходов
+  ctx.hidden = [];
+  if (ctx.variant === 'fog') {
+    const hc = Math.max(1, Math.round(n / 3));
+    const pool = [];
+    for (let s = 1; s <= n; s++) pool.push(s);
+    for (let i = pool.length - 1; i > 0; i--) { const j = rand(i + 1); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    ctx.hidden = pool.slice(0, hc).sort((a, b) => a - b);
+  }
+  // Проклятый стержень — первые 25 % ходов этажа (не в ротации, для старых сейвов)
+  if (ctx.variant === 'curse') {
+    const total = Math.ceil(0.25 * H(n));
+    ctx.curse = { rod: 1, left: total, total: total };
+  }
+  // Обеты («Паломник», «Странник», «Двойной обет»): особые кольца обязаны
+  // побывать на заданных стержнях, прежде чем башня сможет собраться.
+  // Проходимость доказуема конструктивно: в собранной башне стержни 0 и 1 пусты,
+  // кольцо всегда можно выкопать, занести на стержень обета и вернуть на место.
+  // В «Двойном обете» большее кольцо идёт в списке первым: выкапывая его,
+  // солвер попутно заносит меньшее на его собственный стержень обета.
+  if (ctx.variant === 'pilgrim' || ctx.variant === 'wanderer' || ctx.variant === 'vows') {
+    ctx.vows = [];
+    const mid = Math.max(1, Math.round(n / 2));
+    if (ctx.variant === 'pilgrim') ctx.vows.push({ id: sizes.indexOf(mid), rod: 1, movedOnce: false, visited: false });
+    if (ctx.variant === 'wanderer') ctx.vows.push({ id: sizes.indexOf(mid), rod: 0, movedOnce: false, visited: false });
+    if (ctx.variant === 'vows') {
+      ctx.vows.push({ id: sizes.indexOf(Math.min(n, mid + 1)), rod: 0, movedOnce: false, visited: false }); // Странник — большее кольцо
+      ctx.vows.push({ id: sizes.indexOf(mid), rod: 1, movedOnce: false, visited: false });                  // Паломник
+    }
+  }
+}
+function scatterDisks(ctx) {
+  const n = ctx.diskSizes.length;
+  for (let i = n - 1; i >= 0; i--) ctx.rods[0].push(i);
+  const twins = ctx.variant === 'twins';
+  let k = n + Math.floor(n * 1.5), guard = k * 40;
+  while (k > 0 && guard-- > 0) {
+    const from = rand(3), to = rand(3);
+    if (from === to || !ctx.rods[from].length) continue;
+    const d = ctx.rods[from][ctx.rods[from].length - 1];
+    if (!canPlace(ctx, d, to)) continue;
+    ctx.rods[from].pop(); ctx.rods[to].push(d); k--;
+  }
+}
+function attachFloor(st, n) {
+  setupTower(st, n, variantForFloor(n));
+  st.floor = n;
+  st.runRecord = Math.max(st.runRecord, n);
+  st.record = Math.max(st.record, n);
+  st.events.push({ t: 'floorstart', n: n, variant: st.variant });
+}
+
+// ── Правила хода ──
+function diskSize(ctx, id) { return ctx.diskSizes[id]; }
+function canPlace(ctx, diskId, toRod) {
+  const rod = ctx.rods[toRod];
+  if (!rod.length) return true;
+  const top = diskSize(ctx, rod[rod.length - 1]), s = diskSize(ctx, diskId);
+  return ctx.variant === 'twins' ? top >= s : top > s;
+}
+function blockedRod(ctx) {
+  if (ctx.windLeft > 0) return ctx.windRod;
+  if (ctx.curse && ctx.curse.left > 0) return ctx.curse.rod;
+  return -1;
+}
+function tickBlocked(ctx) {
+  if (ctx.curse && ctx.curse.left > 0) ctx.curse.left--;
+  if (ctx.windLeft > 0) ctx.windLeft--;
+}
+// есть ли хоть один легальный ход с учётом запертого стержня
+function hasLegalMove(ctx) {
+  const b = blockedRod(ctx);
+  for (let f = 0; f < 3; f++) {
+    if (f === b || !ctx.rods[f].length) continue;
+    for (let t = 0; t < 3; t++) {
+      if (t === f || t === b) continue;
+      if (canPlace(ctx, ctx.rods[f][ctx.rods[f].length - 1], t)) return true;
+    }
+  }
+  return false;
+}
+// страховка от безвыходной позиции: если запертый стержень оставил
+// ноль легальных ходов — снимаем заперт мгновенно, счётчик не должен навечно застревать
+function unstick(ctx) {
+  if (blockedRod(ctx) < 0 || hasLegalMove(ctx)) return false;
+  if (ctx.windLeft > 0) { ctx.windLeft = 0; ctx.windRod = -1; }
+  else if (ctx.curse) ctx.curse.left = 0;
+  if (ctx.events) ctx.events.push({ t: 'unwind' });
+  return true;
+}
+// все обеты особых колец исполнены (или этаж без обетов)
+function vowsOk(ctx) { return !ctx.vows || ctx.vows.every(v => v.visited); }
+
+// ── Экономика ──
+function autoRate(st) { return st.up.auto >= 0 ? CFG.autoV0 * Math.pow(CFG.autoG, st.up.auto) : 0; }
+function qiMult(st) {
+  return (1 + 0.5 * st.up.mastery) * Math.pow(1.1, st.up.calm) * Math.pow(2, st.kup.flow);
+}
+function pearlMult(st) {
+  return Math.pow(CFG.gardenG, st.up.garden) * Math.pow(1.1, st.up.calm) * Math.pow(2, st.kup.flow);
+}
+function floorPearl(st, n) {
+  const vm = st.variant ? VARIANTS[st.variant].mult : 1;
+  return B(n) * pearlMult(st) * vm;
+}
+function calmFactor(ctx) {
+  if (ctx.calmCount <= 5) return 1;
+  return Math.max(CFG.calmFloor, 1 - 0.9 * (ctx.calmCount - 5) / (CFG.calmMoves - 5));
+}
+function costUp(st, key) {
+  const u = st.up;
+  switch (key) {
+    case 'mastery': return Math.round(CFG.masteryC0 * Math.pow(CFG.masteryCR, u.mastery));
+    case 'calm':    return Math.round(CFG.calmC0 * Math.pow(CFG.calmCR, u.calm));
+    case 'garden':  return Math.round(CFG.gardenC0 * Math.pow(CFG.gardenCR, u.garden));
+    case 'view':    return Math.round(CFG.viewC0 * Math.pow(CFG.viewCR, u.view));
+    case 'auto':    return u.auto < 0 ? CFG.autoC0 : Math.round(CFG.autoC0 * Math.pow(CFG.autoCR, u.auto + 1));
+  }
+  return Infinity;
+}
+function maxUp(key) {
+  return { calm: CFG.calmMax, view: CFG.viewMax }[key] || Infinity;
+}
+function costKarma(st, key) {
+  const k = st.kup;
+  switch (key) {
+    case 'legacy': return Math.round(CFG.legacyC0 * Math.pow(CFG.legacyCR, k.legacy));
+    case 'flow':   return Math.round(CFG.flowC0 * Math.pow(CFG.flowCR, k.flow));
+    case 'spirit': return Math.round(CFG.spiritC0 * Math.pow(CFG.spiritCR, k.spirit));
+    case 'peace':  return Math.round(CFG.peaceC0 * Math.pow(CFG.peaceCR, k.peace));
+  }
+  return Infinity;
+}
+function maxKarma(key) {
+  return { legacy: CFG.legacyMax, flow: CFG.flowMax, spirit: CFG.spiritMax, peace: CFG.peaceMax }[key];
+}
+function buyUp(st, key) {
+  const cur = key === 'auto' ? st.up.auto : st.up[key];
+  if (cur >= maxUp(key)) return false;
+  const c = costUp(st, key);
+  if (key === 'auto' || key === 'garden' || key === 'view') {
+    if (st.pearl < c) return false;
+    st.pearl -= c;
+    if (key === 'auto') st.up.auto = st.up.auto < 0 ? 0 : st.up.auto + 1;
+    else st.up[key]++;
+  } else {
+    if (st.qi < c) return false;
+    st.qi -= c; st.up[key]++;
+  }
+  return true;
+}
+function buyKarma(st, key) {
+  const cur = st.kup[key];
+  if (cur >= maxKarma(key)) return false;
+  const c = costKarma(st, key);
+  if (st.karma < c) return false;
+  st.karma -= c; st.kup[key]++;
+  return true;
+}
+
+// ── Ход ──
+function tryMove(ctx, from, to, isMain, opts) {
+  opts = opts || {};
+  if (from === to) return false;
+  if (from < 0 || from > 2 || to < 0 || to > 2) return false;
+  if (blockedRod(ctx) === from || blockedRod(ctx) === to) return false;
+  const rod = ctx.rods[from];
+  if (!rod.length) return false;
+  const diskId = rod[rod.length - 1];
+  if (!canPlace(ctx, diskId, to)) return false;
+
+  rod.pop(); ctx.rods[to].push(diskId);
+  ctx.floorMoves++;
+  tickBlocked(ctx);
+  // особые кольца: фиксируем перемещение и исполнение обета
+  if (ctx.vows) for (const v of ctx.vows) {
+    if (diskId !== v.id) continue;
+    v.movedOnce = true;
+    if (!v.visited && to === v.rod) {
+      v.visited = true;
+      if (ctx.events) ctx.events.push({ t: 'pilgrimvisit' });
+    }
+  }
+
+  const res = { moved: true, diskId: diskId, size: diskSize(ctx, diskId), qi: 0 };
+  if (isMain) {
+    ctx.totalMoves++;
+    let qi = res.size * qiMult(ctx) * calmFactor(ctx);
+    if (ctx.golden === diskId) qi *= 5;
+    if (Date.now() < ctx.qiBuffUntil) qi *= 3;        // «Порыв ветра»
+    ctx.qi += qi;
+    res.qi = qi;
+    // анти-фарм «штиль»
+    const pair = Math.min(from, to) + '-' + Math.max(from, to);
+    if (res.size >= 3) { ctx.calmCount = 0; ctx.calmPair = ''; }
+    else if (pair === ctx.calmPair) ctx.calmCount++;
+    else { ctx.calmCount = 1; ctx.calmPair = pair; }
+  }
+  // «Ветер» — только на особых этажах с вариацией «Ветер» (и в коанах с ней):
+  // каждые 15 ходов один стержень недоступен 3 хода. Не запираем стержень,
+  // на котором лежит вся башня или всё, кроме одного диска: проверка идёт после
+  // хода, снявшего диск с главной стопки, и фильтр «все диски» пропускал бы
+  // почти полный стержень — после него позиция застревала на пару ходов.
+  if (ctx.variant === 'wind' && ctx.floorMoves % CFG.windEvery === 0 && !(ctx.curse && ctx.curse.left > 0) && ctx.windLeft === 0) {
+    const free = [0, 1, 2].filter(r => r !== blockedRod(ctx) && ctx.rods[r].length < ctx.diskSizes.length - 1);
+    if (free.length) {
+      ctx.windRod = free[rand(free.length)];
+      ctx.windLeft = CFG.windFor;
+      if (ctx.events) ctx.events.push({ t: 'wind', rod: ctx.windRod });
+    }
+  }
+  // «Туман» — раскрытие по мере ходов (и в коане тоже)
+  if (ctx.hidden.length) {
+    const step = H(ctx.diskSizes.length) / (ctx.hidden.length + 1);
+    const should = Math.min(ctx.hidden.length, Math.floor(ctx.floorMoves / step));
+    if (should > ctx.fogRevealed) {
+      ctx.fogRevealed = should;
+      if (ctx.events) ctx.events.push({ t: 'fog', n: should });
+    }
+  }
+  // завершение этажа — все диски на правом стержне и обет исполнен
+  const n = ctx.diskSizes.length;
+  if (ctx.rods[2].length === n && vowsOk(ctx)) {
+    if (isMain) finishFloor(ctx);
+    else finishKoan(ctx);
+  }
+  return res;
+}
+
+function finishFloor(st) {
+  const n = st.diskSizes.length;
+  const gain = floorPearl(st, n);
+  st.pearl += gain;
+  st.towers++;
+  st.lastPerfect = st.variant !== 'scatter' && st.floorMoves === H(n);
+  st.events.push({ t: 'floor', n: n, pearl: gain, perfect: st.lastPerfect, moves: st.floorMoves });
+  attachFloor(st, st.floor + 1);
+}
+
+function finishKoan(ctx) {
+  const g = ctx.game || ctx;     // записываем в состояние игры, не в контекст башни
+  if (!g || g.koan !== ctx) return;
+  g.koanCount++;
+  g.koanDoneDate = todayStr();
+  const gain = CFG.koanPearl * pearlMult(g);
+  g.pearl += gain;
+  g.events.push({ t: 'koan', pearl: gain });
+  g.koan = null;
+}
+
+function koanForDate(dateStr) {
+  let h = 0;
+  for (const c of dateStr) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { variant: VARIANT_ORDER[h % VARIANT_ORDER.length], n: CFG.koanN };
+}
+function startKoan(st, dateStr) {
+  const seed = koanForDate(dateStr || todayStr());
+  const ctx = {};
+  setupTower(ctx, seed.n, seed.variant);
+  ctx.isKoan = true;
+  ctx.game = st;                 // ссылка на состояние игры для finishKoan
+  st.koan = ctx;
+  st.events.push({ t: 'koanstart' });
+}
+function exitKoan(st) { st.koan = null; }
+
+// ── Солвер: следующий оптимально-безопасный ход ──
+// Рекурсивный алгоритм «сбора» дисков на целевой стержень; работает
+// из любой валидной позиции, поэтому автопилот сам перепланируется
+// после ручного вмешательства.
+function planStep(ctx) {
+  const n = ctx.diskSizes.length;
+  // Особый этаж: обет особого кольца не исполнен. Пока он не исполнен, классический
+  // план запрещён — иначе он тут же пересобирает башню и отмена выкапывания.
+  // Канонический обход: диски над кольцом — в сторону, кольцо — на стержень обета;
+  // после исполнения обета башню достроит классический план.
+  if (ctx.vows && ctx.vows.some(v => !v.visited)) {
+    if (ctx.rods[2].length === n) ctx.detour = true;
+    if (ctx.detour) {
+      const v = ctx.vows.find(x => !x.visited); // первый неисполненный обет
+      const pr = ctx.rods.findIndex(r => r.includes(v.id));
+      const above = ctx.rods[pr].length - 1 - ctx.rods[pr].indexOf(v.id);
+      if (above > 0) {
+        const topId = ctx.rods[pr][ctx.rods[pr].length - 1];
+        const cand = [0, 1, 2].filter(r => r !== pr && canPlace(ctx, topId, r));
+        const pref = cand.filter(r => r !== v.rod); // не засоряем стержень обета
+        const t = (pref.length ? pref : cand)[0];
+        return t === undefined ? null : { from: pr, to: t, diskId: topId };
+      }
+      if (pr !== v.rod && canPlace(ctx, v.id, v.rod)) {
+        return { from: pr, to: v.rod, diskId: v.id };
+      }
+    }
+  }
+  const ids = [];
+  for (let i = 0; i < n; i++) ids.push(i);
+  ids.sort((a, b) => ctx.diskSizes[b] - ctx.diskSizes[a] || b - a);
+  const pos = {};
+  for (let r = 0; r < 3; r++) for (const id of ctx.rods[r]) pos[id] = r;
+
+  function step(i, target) {
+    if (i >= n) return null;
+    const d = ids[i], p = pos[d];
+    if (p === target) return step(i + 1, target);
+    const aux = 3 - p - target;
+    const m = step(i + 1, aux);
+    if (m) return m;
+    return { from: p, to: target, diskId: d };
+  }
+  return step(0, 2);
+}
+
+// ── Престиж «Пересборка» ──
+function doPrestige(st) {
+  if (st.runRecord < 6) return null;
+  const gain = K(st.runRecord);
+  st.karma += gain; st.karmaEarned += gain; st.prestiges++;
+  const kup = st.kup;
+  st.qi = 0; st.pearl = 0; st.qiBuffUntil = 0;
+  st.up = {
+    mastery: 5 * kup.legacy,
+    calm: 0,
+    auto: kup.spirit > 0 ? kup.spirit : -1,
+    garden: 0, view: 0,
+  };
+  st.runRecord = 1;
+  attachFloor(st, 1 + 2 * kup.peace);
+  return { karma: gain };
+}
+
+// ── Оффлайн-прогресс (аналитический) ──
+function computeOffline(st, seconds, opts) {
+  opts = opts || {};
+  if (st.up.auto < 0) return null;
+  const cap = opts.noCap ? Infinity : (CFG.offlineBaseCapH + st.up.view) * 3600;
+  const eff = opts.eff !== undefined ? opts.eff : CFG.offlineEff;
+  let moves = autoRate(st) * Math.min(seconds, cap) * eff;
+  const sum = { sec: Math.min(seconds, cap), floors: 0, qi: 0, pearl: 0, from: st.floor, partialMoves: 0 };
+  let guard = 20000;
+  while (moves > 0 && guard-- > 0) {
+    const n = st.diskSizes.length;
+    const remaining = Math.max(1, H(n) - st.floorMoves);
+    if (moves < remaining) {
+      st.floorMoves += moves;
+      const partQi = moves * 2 * qiMult(st);
+      sum.qi += partQi;
+      st.qi += partQi;                    // доход за частичный прогресс
+      sum.partialMoves = Math.round(moves);
+      moves = 0;
+    } else {
+      moves -= remaining;
+      const g = G(n) * qiMult(st);
+      const pearlGain = floorPearl(st, n);
+      sum.qi += g; sum.pearl += pearlGain;
+      st.qi += g; st.pearl += pearlGain;
+      sum.floors++;
+      attachFloor(st, st.floor + 1);
+      st.events.length = 0; // оффлайн без церемоний
+    }
+  }
+  return sum;
+}
+
+// ── Достижения (названия — ключи I18N: ach_<id>_n / ach_<id>_d) ──
+const ACH = [
+  { id: 'first',    nk: 'ach_first_n',    dk: 'ach_first_d',    test: s => s.towers >= 1 },
+  { id: 'moves1k',  nk: 'ach_moves1k_n',  dk: 'ach_moves1k_d',  test: s => s.totalMoves >= 1000 },
+  { id: 'keeper',   nk: 'ach_keeper_n',   dk: 'ach_keeper_d',   test: s => s.record >= 10 },
+  { id: 'rebuild',  nk: 'ach_rebuild_n',  dk: 'ach_rebuild_d',  test: s => s.prestiges >= 1 },
+  { id: 'ten',      nk: 'ach_ten_n',      dk: 'ach_ten_d',      test: s => s.towers >= 10 },
+  { id: 'koan1',    nk: 'ach_koan1_n',    dk: 'ach_koan1_d',    test: s => s.koanCount >= 1 },
+];
+function checkAchievements(st) {
+  const got = [];
+  for (const a of ACH) if (!st.ach[a.id] && a.test(st)) { st.ach[a.id] = true; got.push(a); }
+  return got;
+}
+
+// ── Сохранение ──
+const TOWER_KEYS = ['floorMoves','rods','diskSizes','variant','golden','hidden','fogRevealed','curse','windLeft','windRod','calmCount','calmPair','vows'];
+function serialize(st) {
+  const o = {
+    v: 1, qi: st.qi, pearl: st.pearl, karma: st.karma,
+    up: st.up, kup: st.kup,
+    floor: st.floor, runRecord: st.runRecord, record: st.record,
+    towers: st.towers, prestiges: st.prestiges, totalMoves: st.totalMoves,
+    karmaEarned: st.karmaEarned, days: st.days, ach: st.ach,
+    koanDoneDate: st.koanDoneDate, koanCount: st.koanCount, koan2Date: st.koan2Date,
+    settings: st.settings, ad: st.ad, qiBuffUntil: st.qiBuffUntil,
+    lastSeen: Date.now(),
+  };
+  for (const k of TOWER_KEYS) o[k] = st[k];
+  if (st.koan) { o.koan = {}; for (const k of TOWER_KEYS) o.koan[k] = st.koan[k]; }
+  return JSON.stringify(o);
+}
+function deserialize(json) {
+  let o;
+  try { o = JSON.parse(json); } catch (e) { return null; }
+  if (!o || typeof o !== 'object') return null;
+  const st = newState();
+  for (const k of Object.keys(o)) {
+    if (k === 'up' || k === 'kup' || k === 'settings' || k === 'ad') Object.assign(st[k], o[k]);
+    else if (k === 'koan' && o.koan) { st.koan = { isKoan: true }; for (const t of TOWER_KEYS) if (o.koan[t] !== undefined) st.koan[t] = o.koan[t]; }
+    else if (k in st) st[k] = o[k];
+  }
+  st.events = [];
+  if (o.pilgrim && !st.vows) st.vows = [o.pilgrim]; // сейвы до «Двойного обета»
+  return st;
+}
+
+// ── Формат чисел (локаль зависит от языка) ──
+const NUM_LOCALE = { ru: 'ru-RU', en: 'en-US', zh: 'zh-CN' };
+const NUM_UNITS = {
+  ru: [[1e12, 'трлн'], [1e9, 'млрд'], [1e6, 'млн'], [1e3, 'тыс.']],
+  en: [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']],
+  zh: [[1e12, '万亿'], [1e8, '亿'], [1e4, '万']], // по-китайски старшие группы с 10 000 (万)
+};
+function fmtNum(x) {
+  x = Math.floor(x);
+  if (!isFinite(x)) return '∞';
+  const units = NUM_UNITS[LANG] || NUM_UNITS.ru;
+  const plainBelow = LANG === 'zh' ? 1e4 : 1e5;
+  if (x < plainBelow) return x.toLocaleString(NUM_LOCALE[LANG] || 'ru-RU');
+  for (const [v, name] of units) {
+    if (x >= v) {
+      const d = x / v;
+      const dec = LANG === 'ru' ? ',' : '.';
+      const s = (d >= 100 || Number.isInteger(d))
+        ? String(Math.round(d))
+        : d.toFixed(1).replace('.', dec);
+      return LANG === 'ru' ? s + ' ' + name : s + name; // «1,5 млн», но «1.5M» и «15万»
+    }
+  }
+  return String(x);
+}
+function fmtFull(x) { return Math.floor(x).toLocaleString(NUM_LOCALE[LANG] || 'ru-RU'); }
+// десятичная запятая — только в русском отображении
+function decStr(x) { return LANG === 'ru' ? String(x).replace('.', ',') : String(x); }
+//ENGINE>>>
+</script>
+<script>
+'use strict';
+// ═══════════════ UI: ядро, рендер, ввод, игровой цикл ═══════════════
+const SAVE_KEY = 'pagoda-save-v1';
+const $ = id => document.getElementById(id);
+
+let st = null;            // состояние игры
+let mode = 'main';        // 'main' | 'koan'
+let sel = null;           // выбранный стержень-источник
+let diskEls = {};         // id -> element
+let rodEls = [];
+let acc = 0;              // аккумулятор автопилота
+let lastTs = 0;
+let pendingOffline = null; // секунды отсутствия (применяются по кнопке)
+let shopTab = 'qi';
+let pilgrimWarned = false; // тост о заблокированном завершении — один раз за этаж
+
+function ctx() { return mode === 'koan' && st.koan ? st.koan : st; }
+
+// ── Геометрия поля ──
+function diskHeight(n) {
+  let dh = n <= 12 ? 24 : n <= 18 ? 19 : 14;
+  if (window.innerWidth < 640) dh = Math.max(12, dh - 3);
+  return dh;
+}
+function layoutField() {
+  const c = ctx();
+  const n = c.diskSizes.length;
+  const dh = diskHeight(n);
+  const pf = $('playfield');
+  pf.style.height = Math.max(300, n * dh + 130) + 'px';
+  return dh;
+}
+function rodCenter(i) { return [18, 50, 82][i]; }
+function diskWidthPct(size, n) {
+  const t = n > 1 ? (size - 1) / (n - 1) : 0;
+  return 13 + t * 18; // максимум 31 %: влезает между соседними стержнями и не режется краем поля
+}
+function diskColor(size, n) {
+  const theme = st.settings.theme;
+  const t = n > 1 ? (size - 1) / (n - 1) : 0;
+  const hue = theme === 'noon' ? 125 + t * 75 : theme === 'dusk' ? 205 + t * 85 : 12 + t * 85;
+  const sat = theme === 'dusk' ? 34 : 44;
+  const lit = theme === 'dusk' ? 54 : 67;
+  return 'hsl(' + Math.round(hue) + ',' + sat + '%,' + lit + '%)';
+}
+function diskTextColor() { return st.settings.theme === 'dusk' ? '#F2EEDF' : '#2F2B24'; }
+
+function buildRods() {
+  const layer = $('rodsLayer');
+  layer.innerHTML = '';
+  rodEls = [];
+  for (let i = 0; i < 3; i++) {
+    const rod = document.createElement('div');
+    rod.className = 'rod';
+    rod.style.left = (rodCenter(i) - 15) + '%';
+    rod.dataset.rod = i;
+    rod.innerHTML = '<div class="pole"></div><div class="base"></div><div class="fog"></div><div class="lockBadge" hidden></div>';
+    rod.addEventListener('click', () => rodClick(i));
+    layer.appendChild(rod);
+    rodEls.push(rod);
+  }
+  // холмы фона
+  const pf = $('playfield');
+  ['hill1', 'hill2'].forEach((cls, i) => {
+    const h = document.createElement('div');
+    h.className = 'hill';
+    h.style.cssText = (i === 0
+      ? 'left:-18%;width:70%;height:46%;background:radial-gradient(ellipse at center bottom,var(--base),transparent 70%);'
+      : 'right:-22%;width:80%;height:38%;background:radial-gradient(ellipse at center bottom,var(--rod),transparent 72%);opacity:.18;');
+    pf.insertBefore(h, pf.firstChild.nextSibling);
+  });
+}
+
+function buildDisks() {
+  const c = ctx();
+  const layer = $('diskLayer');
+  layer.innerHTML = '';
+  diskEls = {};
+  const n = c.diskSizes.length;
+  for (let r = 0; r < 3; r++) {
+    c.rods[r].forEach((id, idx) => {
+      const size = diskSize(c, id);
+      const el = document.createElement('div');
+      el.className = 'disk';
+      el.textContent = size;
+      el.style.background = diskColor(size, n);
+      el.style.color = diskTextColor();
+      el.dataset.id = id;
+      layer.appendChild(el);
+      diskEls[id] = el;
+    });
+  }
+  positionDisks(true);
+}
+
+function fogVisible(c, size) {
+  const idx = c.hidden.indexOf(size);
+  return idx === -1 || idx < c.fogRevealed;
+}
+
+function positionDisks(instant) {
+  const c = ctx();
+  const n = c.diskSizes.length;
+  const dh = diskHeight(n);
+  const pf = $('playfield');
+  if (instant) pf.classList.add('noanim');
+  const bl = blockedRod(c);
+  rodEls.forEach((el, i) => el.classList.toggle('locked', bl === i));
+  for (let r = 0; r < 3; r++) {
+    c.rods[r].forEach((id, idx) => {
+      const el = diskEls[id];
+      if (!el) return;
+      const size = diskSize(c, id);
+      const vis = fogVisible(c, size);
+      const w = vis ? diskWidthPct(size, n) : 21; // силуэт: ширина не выдаёт размер
+      el.style.width = w + '%';
+      el.style.height = dh + 'px';
+      el.style.fontSize = (dh > 21 ? 11.5 : dh > 16 ? 10.5 : 9.5) + 'px';
+      el.style.borderRadius = Math.min(9, Math.round(dh * 0.38)) + 'px';
+      el.style.left = (rodCenter(r) - w / 2) + '%';
+      el.style.bottom = (36 + idx * dh) + 'px'; // 36px = верх основания, диски садятся прямо на него
+      el.textContent = vis ? size : '?';
+      el.classList.toggle('hidden', !vis);
+      el.classList.toggle('golden', c.golden === id);
+      el.classList.toggle('quest', !!(c.vows && c.vows.some(v => v.id === id && !v.visited)));
+    });
+  }
+  if (instant) requestAnimationFrame(() => pf.classList.remove('noanim'));
+}
+
+function renderRods() {
+  const c = ctx();
+  const locked = blockedRod(c);
+  const curseActive = !!(c.curse && c.curse.left > 0);
+  rodEls.forEach((el, i) => {
+    el.classList.remove('src', 'tgt-ok', 'tgt-no');
+    const badge = el.querySelector('.lockBadge');
+    if (!badge) return;
+    if (i === locked) {
+      const left = curseActive ? c.curse.left : c.windLeft;
+      badge.hidden = false;
+      badge.textContent = t(curseActive ? 'badge_curse' : 'badge_wind', left, moveWord(left));
+    } else badge.hidden = true;
+  });
+  if (sel !== null) {
+    rodEls[sel].classList.add('src');
+    const topId = c.rods[sel][c.rods[sel].length - 1];
+    for (let j = 0; j < 3; j++) {
+      if (j === sel) continue;
+      const ok = topId !== undefined && canPlace(c, topId, j) && blockedRod(c) !== j;
+      rodEls[j].classList.add(ok ? 'tgt-ok' : 'tgt-no');
+    }
+  }
+}
+
+// ── Текстовые панели ──
+function moveWord(n) {
+  if (LANG === 'en') return n === 1 ? 'move' : 'moves';
+  if (LANG === 'zh') return '步';
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'ход';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'хода';
+  return 'ходов';
+}
+function variantBadge(c) {
+  return c.variant ? ' · ' + variantName(c.variant) + ' ×' + decStr(VARIANTS[c.variant].mult) : '';
+}
+// текст квестов особых колец (пусто, если обетов нет или все исполнены)
+function questText(c) {
+  if (!c || !c.vows) return '';
+  return c.vows.filter(v => !v.visited).map(v => t(v.rod === 1 ? 'quest_pilgrim' : 'quest_wanderer', diskSize(c, v.id))).join(' · ');
+}
+function renderTop() {
+  $('qiVal').textContent = fmtNum(st.qi);
+  $('qiVal').title = fmtFull(st.qi) + ' ' + t('qi');
+  $('pearlVal').textContent = fmtNum(st.pearl);
+  $('pearlVal').title = fmtFull(st.pearl) + ' ' + t('pearl_gen');
+  $('karmaVal').textContent = fmtNum(st.karma);
+  $('karmaVal').title = fmtFull(st.karma) + ' ' + t('karma_gen');
+  $('resKarma').hidden = st.karma <= 0 && st.prestiges === 0;
+  const c = ctx();
+  $('floorBadge').textContent = mode === 'koan'
+    ? t('badge_koan', c.diskSizes.length) + variantBadge(c)
+    : t('badge_floor', st.floor) + variantBadge(c);
+}
+function renderHint() {
+  const h = $('hintBar');
+  const auto = st.up.auto >= 0 ? t('hint_auto', decStr(Math.round(autoRate(st) * 10) / 10)) : '';
+  const q = questText(ctx());
+  const quest = q ? ' · ' + q : '';
+  if (mode === 'koan') h.textContent = t('hint_koan') + quest + auto;
+  else if (sel === null) h.textContent = t('hint_main') + quest + auto;
+  else h.textContent = t('hint_target') + auto;
+}
+function renderKoanBanner() {
+  const banner = $('koanBanner');
+  const done = st.koanDoneDate === todayStr();
+  const inKoan = mode === 'koan';
+  banner.hidden = false;
+  banner.title = t('koan_hint'); // пояснение термина — слово редкое, игроки спотыкаются
+  const infoBtn = $('koanInfoBtn');
+  infoBtn.title = t('koan_info');
+  infoBtn.setAttribute('aria-label', t('koan_info'));
+  const info = $('koanInfo');
+  if (!info.hidden) info.textContent = t('koan_hint'); // обновить, если блок раскрыт
+  const seed = koanForDate(todayStr());
+  $('koanText').textContent = done
+    ? t('koan_done')
+    : t('koan_today', variantName(seed.variant), CFG.koanN, fmtNum(CFG.koanPearl));
+  $('koanBtn').hidden = done || inKoan;
+  $('koanBtn').disabled = done;
+  $('koanExit').hidden = !inKoan;
+}
+
+// ── Всплывающие числа и тосты ──
+function floatQi(sum) {
+  const layer = $('floatLayer');
+  const el = document.createElement('div');
+  el.className = 'float-qi';
+  el.textContent = t('float_qi', fmtNum(sum));
+  el.style.left = (34 + Math.random() * 30) + '%';
+  el.style.top = (20 + Math.random() * 25) + '%';
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 1150);
+}
+function toast(text, ms) {
+  const zone = $('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  zone.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('on'));
+  setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 300); }, ms || 3200);
+  while (zone.children.length > 3) zone.firstChild.remove();
+}
+
+// ── Церемония завершения ──
+function ceremony() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = $('ceremony');
+  box.innerHTML = '';
+  box.classList.add('on');
+  const pf = $('playfield').getBoundingClientRect();
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = (pf.left + pf.width * (0.2 + Math.random() * 0.6)) + 'px';
+    p.style.top = (pf.top + pf.height * (0.15 + Math.random() * 0.5)) + 'px';
+    p.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    p.style.setProperty('--dy', (60 + Math.random() * 120) + 'px');
+    p.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    box.appendChild(p);
+  }
+  const done = () => { box.classList.remove('on'); box.innerHTML = ''; box.removeEventListener('click', done); };
+  setTimeout(done, 2100);
+  box.addEventListener('click', done);
+}
+
+// ── Ввод ──
+function rodClick(i) {
+  Sound.init();
+  const c = ctx();
+  if (blockedRod(c) === i) {
+    const curseActive = c.curse && c.curse.left > 0;
+    const left = curseActive ? c.curse.left : c.windLeft;
+    toast(t(curseActive ? 'toast_curse' : 'toast_wind_click', left, moveWord(left)), 5600);
+    return;
+  }
+  if (sel === null) {
+    if (!c.rods[i].length) { renderHint(); return; }
+    sel = i;
+    renderRods(); renderHint();
+  } else if (sel === i) {
+    sel = null;
+    renderRods(); renderHint();
+  } else {
+    const res = tryMove(c, sel, i, mode === 'main', { manual: true });
+    sel = null;
+    afterMove(res);
+  }
+}
+function afterMove(res) {
+  if (res && res.moved) {
+    Sound.click(res.size);
+    renderAll();
+    if (mode === 'main') markDay();
+  } else renderRods();
+}
+function markDay() {
+  const d = todayStr();
+  if (!st.days.includes(d)) st.days.push(d);
+}
+
+// drag-and-drop
+function initDrag() {
+  const layer = $('diskLayer');
+  let drag = null;
+  layer.addEventListener('pointerdown', (ev) => {
+    const diskEl = ev.target.closest('.disk');
+    if (!diskEl) return;
+    const id = Number(diskEl.dataset.id);
+    const c = ctx();
+    let from = -1;
+    for (let r = 0; r < 3; r++) {
+      const rod = c.rods[r];
+      if (rod.length && rod[rod.length - 1] === id) { from = r; break; }
+    }
+    if (from === -1) return; // не верхний диск
+    drag = { id, from, sx: ev.clientX, sy: ev.clientY, el: diskEl, moved: false };
+    ev.preventDefault();
+  });
+  window.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) > 7) { drag.moved = true; drag.el.classList.add('dragging'); }
+    if (drag.moved) drag.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  });
+  window.addEventListener('pointerup', (ev) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    d.el.classList.remove('dragging');
+    d.el.style.transform = '';
+    if (!d.moved) { rodClick(d.from); return; }
+    const rodEl = document.elementFromPoint(ev.clientX, ev.clientY);
+    const rod = rodEl && rodEl.closest ? rodEl.closest('.rod') : null;
+    if (rod) {
+      const to = Number(rod.dataset.rod);
+      if (to !== d.from) { const res = tryMove(ctx(), d.from, to, mode === 'main', { manual: true }); afterMove(res); return; }
+    }
+    renderAll();
+  });
+}
+
+function initKeyboard() {
+  window.addEventListener('keydown', (ev) => {
+    if (ev.target.tagName === 'TEXTAREA') return;
+    if (ev.key === 'Escape') { sel = null; renderRods(); renderHint(); closeDrawers(); return; }
+    if (ev.key === '1' || ev.key === '2' || ev.key === '3') rodClick(Number(ev.key) - 1);
+  });
+}
+
+// ── Игровой цикл ──
+function tick(ts) {
+  requestAnimationFrame(tick);
+  if (!st) return;
+  const dt = Math.min(0.25, (ts - lastTs) / 1000 || 0);
+  lastTs = ts;
+  // страховка: запертый стержень не должен оставлять позицию без ходов
+  if (blockedRod(ctx()) >= 0) unstick(ctx());
+  // башня собрана, но обет особого кольца не исполнен — объясняем один раз за этаж
+  const tc = ctx();
+  if (tc.vows && tc.vows.some(v => !v.visited) && tc.rods[2].length === tc.diskSizes.length && !pilgrimWarned) {
+    pilgrimWarned = true;
+    toast(t('toast_vow_blocked'), 5600);
+  }
+  // автопилот (в основной башне и в коане)
+  if (st.up.auto >= 0) {
+    const c = ctx();
+    const rate = autoRate(st);
+    acc += dt * rate;
+    let ticks = Math.min(Math.floor(acc), 400);
+    if (ticks > 0) {
+      acc -= ticks;
+      const pf = $('playfield');
+      if (rate > 20) pf.classList.add('noanim'); else pf.classList.remove('noanim');
+      let qiSum = 0;
+      while (ticks-- > 0) {
+        tickBlocked(c);
+        const mv = planStep(c);
+        if (mv && blockedRod(c) !== mv.from && blockedRod(c) !== mv.to) {
+          const res = tryMove(c, mv.from, mv.to, mode === 'main', {});
+          if (res) qiSum += res.qi;
+        }
+        if (c.rods[2].length === c.diskSizes.length) break;
+      }
+      if (qiSum > 0 && mode === 'main') floatQi(qiSum);
+      renderAll();
+    }
+  }
+  drainEvents();
+}
+function drainEvents() {
+  if (!st.events.length) return;
+  for (const e of st.events) {
+    if (e.t === 'floor') {
+      toast(t('toast_floor', e.n, fmtNum(e.pearl)) + (e.perfect ? t('toast_perfect') : ''));
+      Sound.chord();
+      ceremony();
+      if (e.perfect && !st.ach.meditation) { st.ach.meditation = true; toast(t('toast_med')); }
+      checkAch();
+    } else if (e.t === 'koan') {
+      toast(t('toast_koan_done', fmtNum(e.pearl)));
+      setMode('main');
+      checkAch();
+    } else if (e.t === 'koanstart') {
+      setMode('koan');
+      const kq = questText(st.koan);
+      if (kq) toast(kq, 5600);
+    } else if (e.t === 'pilgrimvisit') {
+      toast(t('toast_pilgrim'), 4200);
+    } else if (e.t === 'wind') {
+      toast(t('toast_wind', e.rod + 1, CFG.windFor, moveWord(CFG.windFor)), 5600);
+    } else if (e.t === 'unwind') {
+      toast(t('toast_unwind'));
+    } else if (e.t === 'floorstart') {
+      sel = null;
+      buildDisks();
+      pilgrimWarned = false;
+      const q = questText(st);
+      if (q) toast(q, 5600);
+    }
+  }
+  st.events.length = 0;
+  renderAll();
+}
+function checkAch() {
+  const got = checkAchievements(st);
+  for (const a of got) {
+    toast(t('toast_ach', t(a.nk), t(a.dk)), 4200);
+    if (a.id === 'rebuild') toast(t('theme_noon_open'), 4200);
+    if (a.id === 'ten') toast(t('theme_dusk_open'), 4200);
+  }
+}
+
+function setMode(m) {
+  mode = m; sel = null;
+  buildRodsIfChanged();
+  buildDisks();
+  renderAll();
+}
+function buildRodsIfChanged() {
+  if (!rodEls.length) buildRods();
+}
+function renderAll() {
+  layoutField();
+  renderTop();
+  renderRods();
+  renderHint();
+  renderKoanBanner();
+  positionDisks(false);
+  if (shopOpen) renderShop();
+}
+</script>
+<script>
+'use strict';
+// ═══════════════ UI: звук, магазин, меню, реклама-демо, сохранения, запуск ═══════════════
+let shopOpen = false, menuOpen = false, rebuildArm = false, resetArm = false;
+
+// ── Звук (генеративный, Web Audio) ──
+const Sound = {
+  ctx: null, master: null, bellTimer: null,
+  init() {
+    if (this.ctx) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = st.settings.sound ? (st.settings.volume || 0.6) : 0;
+      this.master.connect(this.ctx.destination);
+      this.ambient();
+      this.scheduleBell();
+    } catch (e) { /* звук недоступен — играем молча */ }
+  },
+  gain() { return st.settings.sound ? (st.settings.volume || 0.6) : 0; },
+  apply() { if (this.master) this.master.gain.setTargetAtTime(this.gain(), this.ctx.currentTime, 0.1); },
+  note(freq, dur, type, vol, when) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + (when || 0);
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    o.detune.value = Math.random() * 8 - 4;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+  click(size) { this.note(460 + size * 34 + Math.random() * 26, 0.09, 'triangle', 0.09); },
+  chord() { [220, 261.63, 329.63, 440].forEach((f, i) => this.note(f, 1.5, 'sine', 0.11, i * 0.14)); },
+  ambient() {
+    if (!this.ctx) return;
+    const len = 2 * this.ctx.sampleRate;
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 240;
+    const g = this.ctx.createGain(); g.gain.value = 0.05;
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start();
+  },
+  scheduleBell() {
+    clearTimeout(this.bellTimer);
+    this.bellTimer = setTimeout(() => {
+      if (st && st.settings.sound && this.ctx) {
+        const P = [220, 261.63, 293.66, 329.63, 392, 440, 523.25];
+        const f = P[rand(P.length)];
+        this.note(f, 3 + Math.random() * 2, 'sine', 0.05);
+        this.note(f * 2.01, 2.5, 'sine', 0.02);
+      }
+      this.scheduleBell();
+    }, 4500 + Math.random() * 8000);
+  }
+};
+function updateSoundIcon() {
+  $('soundBtn').innerHTML = st.settings.sound
+    ? '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+}
+
+// ── Форматирование длительностей и чисел (по языку) ──
+function fmtDur(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  const u = LANG === 'en' ? ['h', 'min', 's'] : LANG === 'zh' ? ['小时', '分', '秒'] : ['ч', 'мин', 'с'];
+  if (m >= 60) return Math.floor(m / 60) + ' ' + u[0] + ' ' + (m % 60) + ' ' + u[1];
+  return m > 0 ? m + ' ' + u[1] + ' ' + s + ' ' + u[2] : s + ' ' + u[2];
+}
+function num2(x) { return x.toFixed(1).replace('.', LANG === 'ru' ? ',' : '.'); }
+
+// ── Магазин ──
+function shopRow(o) {
+  return '<div class="shopRow">'
+    + '<div class="info"><div class="name">' + o.name + '</div><div class="eff">' + o.eff + '</div></div>'
+    + (o.lvl ? '<div class="lvl">' + o.lvl + '</div>' : '')
+    + '<div class="cost">' + (o.maxed ? t('btn_max') : '<b>' + fmtNum(o.cost) + '</b>' + (o.cur || '')) + '</div>'
+    + '<button class="btn small" data-buy="' + o.key + '"' + (o.disabled ? ' disabled' : '') + '>' + (o.btn || t('btn_buy')) + '</button>'
+    + '</div>';
+}
+function upRow(key, name, eff, curKey) {
+  const lvl = st.up[key];
+  const maxed = lvl >= maxUp(key);
+  const cost = costUp(st, key);
+  const afford = curKey === 'qi' ? st.qi >= cost : st.pearl >= cost;
+  const cur = curKey === 'qi' ? t('qi') : t('pearl_gen');
+  return shopRow({
+    name: name, eff: eff, cost: cost, cur: ' ' + cur,
+    lvl: t('lvl', lvl), maxed: maxed, disabled: maxed || !afford, key: 'up:' + key,
+  });
+}
+// «сейчас → будет» из двух готовых строк; на максимуме — только «сейчас»
+function arrowStr(lvl, cap, nowStr, nextStr) {
+  return lvl >= cap ? nowStr : nowStr + ' → ' + nextStr;
+}
+function rateStr(l) { return num2(CFG.autoV0 * Math.pow(CFG.autoG, l)) + ' ' + t('unit_rate'); }
+function renderShop() {
+  $('tabQi').classList.toggle('active', shopTab === 'qi');
+  $('tabPearl').classList.toggle('active', shopTab === 'pearl');
+  $('tabAd').classList.toggle('active', shopTab === 'ad');
+  $('tabKarma').classList.toggle('active', shopTab === 'karma');
+  let h = '';
+  if (shopTab === 'qi') {
+    h += '<div class="sectionTitle">' + t('shop_qi_section') + '</div>';
+    const m = st.up.mastery;
+    h += upRow('mastery', t('up_mastery'),
+      t('up_mastery_now', arrowStr(m, Infinity,
+        '×' + num2(1 + 0.5 * m),
+        '×' + num2(1 + 0.5 * (m + 1)))), 'qi');
+    const c = st.up.calm;
+    h += upRow('calm', t('up_calm'),
+      t('eff_all_income_now', arrowStr(c, CFG.calmMax,
+        '×' + num2(Math.pow(1.1, c)),
+        '×' + num2(Math.pow(1.1, c + 1)))), 'qi');
+  } else if (shopTab === 'pearl') {
+    h += '<div class="sectionTitle">' + t('shop_pearl_section') + '</div>';
+    const a = st.up.auto;
+    h += upRow('auto', t('up_auto'), a < 0
+      ? t('up_auto_unlock', num2(CFG.autoV0))
+      : arrowStr(a, Infinity, rateStr(a), rateStr(a + 1)), 'pearl');
+    const s = st.up.garden;
+    h += upRow('garden', t('up_garden'),
+      t('up_garden_now', arrowStr(s, Infinity,
+        '×' + num2(Math.pow(CFG.gardenG, s)),
+        '×' + num2(Math.pow(CFG.gardenG, s + 1)))), 'pearl');
+    const d = st.up.view;
+    h += upRow('view', t('up_view'),
+      arrowStr(d, CFG.viewMax,
+        t('up_view_now', CFG.offlineBaseCapH + d),
+        t('up_view_now', CFG.offlineBaseCapH + d + 1)), 'pearl');
+  } else if (shopTab === 'ad') {
+    h += '<div class="sectionTitle">' + t('shop_ad_section') + '</div>';
+    const now = Date.now();
+    if (now < st.qiBuffUntil) {
+      h += shopRow({ name: t('ad_gust') + ' · ×3 ' + t('qi'), eff: t('ad_gust_active', fmtDur((st.qiBuffUntil - now) / 1000)), key: 'ad:gust', disabled: true, btn: t('btn_active') });
+    } else if (now < st.ad.gust) {
+      h += shopRow({ name: t('ad_gust_name_cd'), eff: t('ad_cooldown', fmtDur((st.ad.gust - now) / 1000)), key: 'ad:gust', disabled: true, btn: t('btn_later') });
+    } else {
+      h += shopRow({ name: t('ad_gust'), eff: t('ad_gust_eff'), key: 'ad:gust', btn: t('btn_watch') });
+    }
+    if (now < st.ad.gift) {
+      h += shopRow({ name: t('ad_gift_name_cd'), eff: t('ad_cooldown', fmtDur((st.ad.gift - now) / 1000)), key: 'ad:gift', disabled: true, btn: t('btn_later') });
+    } else {
+      h += shopRow({ name: t('ad_gift'), eff: t('ad_gift_eff'), key: 'ad:gift', btn: t('btn_watch') });
+    }
+    h += shopRow({ name: t('ad_sleep'), eff: t('ad_sleep_eff'), key: 'ad:sleep', disabled: pendingOffline === null, btn: t('ad_sleep_btn') });
+    const koanDone = st.koanDoneDate === todayStr();
+    h += shopRow({
+      name: t('ad_koan2'),
+      eff: koanDone ? (st.koan2Date === todayStr() ? t('ad_koan2_used') : t('ad_koan2_eff', fmtNum(CFG.koanPearl))) : t('ad_koan2_wait'),
+      key: 'ad:koan2', disabled: !koanDone || st.koan2Date === todayStr(), btn: t('btn_watch'),
+    });
+  } else {
+    h += '<div class="sectionTitle">' + t('shop_prestige_sec') + '</div>';
+    const rec = st.runRecord;
+    const k = K(rec);
+    h += '<div class="rebuildCard"><div class="name" style="font-weight:600">' + t('pres_title') + '</div>'
+      + '<p>' + t('pres_p1') + '</p>'
+      + (rec < 6
+        ? '<p>' + t('pres_locked', rec) + '</p>'
+        : '<p>' + t('pres_reward', rec, '<b>' + fmtNum(k) + ' ' + t('karma_gen') + '</b>') + '</p>')
+      + '<button class="btn primary" data-buy="prestige"' + (rec < 6 ? ' disabled' : '') + '>' + (rec < 6 ? t('btn_unavailable') : (rebuildArm ? t('btn_prestige_conf') : t('btn_prestige'))) + '</button></div>';
+    h += '<div class="sectionTitle">' + t('shop_karma_section') + '</div>';
+    const kup = st.kup;
+    const krow = (key, name, eff) => {
+      const maxed = kup[key] >= maxKarma(key);
+      const cost = costKarma(st, key);
+      return shopRow({
+        name: name, eff: eff, cost: cost, cur: ' ' + t('karma_gen'),
+        lvl: t('lvl_of', kup[key], maxKarma(key)),
+        maxed: maxed, disabled: maxed || st.karma < cost, key: 'karma:' + key,
+      });
+    };
+    h += krow('legacy', t('karma_legacy'),
+      t('karma_legacy_now', arrowStr(kup.legacy, CFG.legacyMax, 5 * kup.legacy, 5 * (kup.legacy + 1))));
+    h += krow('flow', t('karma_flow'),
+      t('eff_all_income_now', arrowStr(kup.flow, CFG.flowMax,
+        '×' + fmtNum(Math.pow(2, kup.flow)),
+        '×' + fmtNum(Math.pow(2, kup.flow + 1)))));
+    h += krow('spirit', t('karma_spirit'),
+      kup.spirit === 0
+        ? t('karma_spirit_e1', 1, rateStr(1))
+        : arrowStr(kup.spirit, CFG.spiritMax,
+            t('karma_spirit_now', kup.spirit, rateStr(kup.spirit)),
+            t('karma_spirit_now', kup.spirit + 1, rateStr(kup.spirit + 1))));
+    h += krow('peace', t('karma_peace'),
+      t('karma_peace_now', arrowStr(kup.peace, CFG.peaceMax, 1 + 2 * kup.peace, 1 + 2 * (kup.peace + 1))));
+  }
+  $('shopBody').innerHTML = h;
+}
+function wireShop() {
+  $('shopBtn').addEventListener('click', () => { Sound.init(); openDrawer('shop'); });
+  $('shopClose').addEventListener('click', closeDrawers);
+  $('tabQi').addEventListener('click', () => { shopTab = 'qi'; renderShop(); });
+  $('tabPearl').addEventListener('click', () => { shopTab = 'pearl'; renderShop(); });
+  $('tabAd').addEventListener('click', () => { shopTab = 'ad'; renderShop(); });
+  $('tabKarma').addEventListener('click', () => { shopTab = 'karma'; renderShop(); });
+  $('shopBody').addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-buy]');
+    if (!btn || btn.disabled) return;
+    const key = btn.dataset.buy;
+    Sound.init();
+    if (key.startsWith('up:')) { if (buyUp(st, key.slice(3))) { Sound.note(660, 0.12, 'triangle', 0.08); renderShop(); renderAll(); saveGame(); } }
+    else if (key.startsWith('karma:')) { if (buyKarma(st, key.slice(6))) { Sound.note(520, 0.12, 'triangle', 0.08); renderShop(); renderAll(); saveGame(); } }
+    else if (key === 'ad:gust') { showAd(t('ad_gust'), () => { st.qiBuffUntil = Date.now() + 180000; st.ad.gust = Date.now() + 300000; toast(t('toast_gust')); renderShop(); }); }
+    else if (key === 'ad:gift') { showAd(t('ad_gift'), () => { st.ad.gift = Date.now() + 900000; const sum = computeOffline(st, 1800, { eff: 1, noCap: true }); st.events.length = 0; buildDisks(); renderAll(); toast(t('toast_gift', fmtNum(sum.qi), fmtNum(sum.pearl)), 4200); checkAch(); saveGame(); }); }
+    else if (key === 'ad:koan2') { showAd(t('ad_koan2'), () => { st.koan2Date = todayStr(); const gain = CFG.koanPearl * pearlMult(st); st.pearl += gain; toast(t('toast_koan2', fmtNum(gain))); renderAll(); saveGame(); }); }
+    else if (key === 'prestige') {
+      if (!rebuildArm) {
+        rebuildArm = true; renderShop();
+        setTimeout(() => { rebuildArm = false; if (shopOpen) renderShop(); }, 4000);
+        return;
+      }
+      rebuildArm = false;
+      const res = doPrestige(st);
+      if (res) { st.events.length = 0; setMode('main'); toast(t('toast_prestige', fmtNum(res.karma)), 4200); Sound.chord(); checkAch(); saveGame(); }
+    }
+  });
+}
+
+// ── Меню (пауза) ──
+function renderMenu() {
+  const days = st.days.length;
+  let h = '<div class="sectionTitle">' + t('stat_title') + '</div><div class="statGrid">';
+  const stat = (label, val) => '<div class="stat"><span>' + label + '</span><b>' + val + '</b></div>';
+  h += stat(t('stat_moves'), fmtNum(st.totalMoves));
+  h += stat(t('stat_towers'), fmtNum(st.towers));
+  h += stat(t('stat_record'), st.record);
+  h += stat(t('stat_prestiges'), st.prestiges);
+  h += stat(t('stat_karma'), fmtNum(st.karmaEarned));
+  h += stat(t('stat_days'), days);
+  h += stat(t('stat_koans'), st.koanCount);
+  h += stat(t('stat_auto'), st.up.auto >= 0 ? num2(autoRate(st)) + ' ' + t('unit_rate') : t('stat_auto_off'));
+  h += '</div>';
+  h += '<div class="sectionTitle">' + t('ach_title') + '</div><div class="achGrid">';
+  const list = ACH.concat([{ id: 'meditation', nk: 'ach_medit_n', dk: 'ach_medit_d' }]);
+  for (const a of list) {
+    h += '<div class="ach' + (st.ach[a.id] ? ' got' : '') + '"><b>' + t(a.nk) + '</b><span>' + t(a.dk) + '</span></div>';
+  }
+  h += '</div>';
+  h += '<div class="sectionTitle">' + t('set_title') + '</div>';
+  h += '<div class="setRow"><span>' + t('set_sound') + '</span><button class="btn small" data-set="sound">' + (st.settings.sound ? t('set_sound_on') : t('set_sound_off')) + '</button></div>';
+  // темы: разблокированные переключаются, заблокированные объясняют условие тостом
+  const themeBtn = (th, nameKey, unlocked, reqKey) => '<button class="btn small' + (st.settings.theme === th ? ' active' : '') + (unlocked ? '' : ' locked') + '" data-set="theme:' + th + '"' + (!unlocked && reqKey ? ' title="' + t(reqKey) + '"' : '') + '>' + t(nameKey) + (!unlocked && reqKey ? ' · ' + t(reqKey) : '') + '</button>';
+  h += '<div class="setRow"><span>' + t('set_theme') + '</span><div class="themeBtns">'
+    + themeBtn('dawn', 'theme_dawn', true)
+    + themeBtn('noon', 'theme_noon', !!st.ach.rebuild, 'theme_noon_req')
+    + themeBtn('dusk', 'theme_dusk', !!st.ach.ten, 'theme_dusk_req')
+    + '</div></div>';
+  // язык: выбор сохраняется; без выбора — системный язык при каждом запуске
+  h += '<div class="setRow"><span>' + t('set_lang') + '</span><div class="themeBtns">';
+  for (const lg of [['ru', 'Русский'], ['en', 'English'], ['zh', '中文']]) {
+    h += '<button class="btn small' + (LANG === lg[0] ? ' active' : '') + '" data-set="lang:' + lg[0] + '">' + lg[1] + '</button>';
+  }
+  h += '</div></div>';
+  h += '<div class="sectionTitle">' + t('save_title') + '</div>'
+    + '<div class="menuBtns">'
+    + '<button class="btn" data-set="export">' + t('save_export') + '</button>'
+    + '<textarea class="saveBox" id="exportBox" readonly placeholder="' + t('save_ph1') + '"></textarea>'
+    + '<button class="btn" data-set="copy">' + t('save_copy') + '</button>'
+    + '<textarea class="saveBox" id="importBox" placeholder="' + t('save_ph2') + '"></textarea>'
+    + '<button class="btn" data-set="import">' + t('save_import') + '</button>'
+    + '<button class="btn" data-set="reset">' + (resetArm ? t('save_reset_conf') : t('save_reset')) + '</button>'
+    + '</div>';
+  h += '<p class="sub" style="margin-top:14px">' + t('menu_footer') + '</p>';
+  $('menuBody').innerHTML = h;
+}
+function wireMenu() {
+  $('menuBtn').addEventListener('click', () => { Sound.init(); openDrawer('menu'); });
+  $('menuClose').addEventListener('click', closeDrawers);
+  $('menuBody').addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-set]');
+    if (!btn || btn.disabled) return;
+    const key = btn.dataset.set;
+    if (key === 'sound') { st.settings.sound = !st.settings.sound; Sound.init(); Sound.apply(); updateSoundIcon(); renderMenu(); saveGame(); }
+    else if (key.startsWith('theme:')) {
+      const th = key.slice(6);
+      if (th === 'noon' && !st.ach.rebuild) { toast(t('lock_noon_toast'), 4200); return; }
+      if (th === 'dusk' && !st.ach.ten) { toast(t('lock_dusk_toast'), 4200); return; }
+      st.settings.theme = th;
+      document.body.dataset.theme = th;
+      buildDisks(); renderAll(); renderMenu(); saveGame();
+    } else if (key.startsWith('lang:')) {
+      setLang(key.slice(5)); // setLang сам перерисует меню, магазин и всё прочее
+    } else if (key === 'export') { $('exportBox').value = exportSave(); }
+    else if (key === 'copy') {
+      const box = $('exportBox');
+      if (!box.value) box.value = exportSave();
+      box.select();
+      try { document.execCommand('copy'); toast(t('toast_copied')); } catch (e) { if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(() => toast(t('toast_copied'))); }
+    } else if (key === 'import') {
+      const code = $('importBox').value.trim();
+      if (!code) { toast(t('toast_paste')); return; }
+      const imported = importSave(code);
+      if (imported) {
+        st = imported; st.events.length = 0;
+        if (!st.rods) attachFloor(st, st.floor);
+        document.body.dataset.theme = st.settings.theme || 'dawn';
+        setLang(st.settings.lang || detectLang());
+        setMode('main'); updateSoundIcon(); saveGame();
+        toast(t('toast_imported'));
+      } else toast(t('toast_badcode'));
+    } else if (key === 'reset') {
+      if (!resetArm) {
+        resetArm = true; btn.textContent = t('save_reset_conf');
+        setTimeout(() => { resetArm = false; if (menuOpen) renderMenu(); }, 4000);
+        return;
+      }
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      const keepLang = LANG;
+      st = newState();
+      st.settings.lang = keepLang; // язык интерфейса сохраняем и при сбросе
+      attachFloor(st, 1);
+      st.events.length = 0;
+      resetArm = false;
+      document.body.dataset.theme = st.settings.theme;
+      setMode('main'); updateSoundIcon(); saveGame();
+      toast(t('toast_reset_done'));
+    }
+  });
+}
+
+// ── Шторки ──
+function openDrawer(which) {
+  shopOpen = which === 'shop'; menuOpen = which === 'menu';
+  $('shop').classList.toggle('open', shopOpen);
+  $('shop').setAttribute('aria-hidden', String(!shopOpen));
+  $('menu').classList.toggle('open', menuOpen);
+  $('menu').setAttribute('aria-hidden', String(!menuOpen));
+  $('drawerBackdrop').hidden = !(shopOpen || menuOpen);
+  if (shopOpen) renderShop();
+  if (menuOpen) renderMenu();
+}
+function closeDrawers() {
+  shopOpen = false; menuOpen = false;
+  $('shop').classList.remove('open'); $('menu').classList.remove('open');
+  $('drawerBackdrop').hidden = true;
+}
+
+// ── Локализация интерфейса ──
+// Статичная разметка помечена data-i18n / data-i18n-ph / data-i18n-aria.
+function applyStaticI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.title = t('game_title');
+  document.documentElement.lang = LANG;
+}
+function setLang(l) {
+  LANG = l;
+  st.settings.lang = l;   // явный выбор фиксируется; null значит «системный»
+  applyStaticI18n();
+  buildDisks();
+  renderAll();
+  updateSoundIcon();
+  if (shopOpen) renderShop();
+  if (menuOpen) renderMenu();
+  saveGame();
+}
+
+// ── Демонстрация рекламы ──
+let adTimer = null;
+function showAd(title, cb) {
+  $('adTitle').textContent = title;
+  $('adOverlay').hidden = false;
+  const cd = $('countdown');
+  let t = 5;
+  cd.textContent = t;
+  const btn = $('adReward');
+  btn.disabled = true;
+  clearInterval(adTimer);
+  adTimer = setInterval(() => {
+    t--; cd.textContent = Math.max(0, t);
+    if (t <= 0) { clearInterval(adTimer); btn.disabled = false; }
+  }, 1000);
+  btn.onclick = () => { clearInterval(adTimer); $('adOverlay').hidden = true; cb(); };
+  $('adSkip').onclick = () => { clearInterval(adTimer); $('adOverlay').hidden = true; };
+}
+
+// ── Оффлайн-возврат ──
+function presentOffline(awaySec) {
+  const clone = deserialize(serialize(st));
+  const plan = computeOffline(clone, awaySec);
+  if (!plan || (plan.floors === 0 && plan.qi < 1 && plan.pearl < 1)) return;
+  pendingOffline = awaySec;
+  const capMin = Math.round(Math.min(awaySec, (CFG.offlineBaseCapH + st.up.view) * 3600) / 60);
+  $('offlineStats').innerHTML =
+    '<div class="big">' + t('off_qi', fmtNum(plan.qi)) + '</div>'
+    + '<div class="big">' + t('off_pearl', fmtNum(plan.pearl)) + '</div>'
+    + '<p>' + t('off_towers', plan.floors)
+    + (plan.partialMoves ? t('off_partial', fmtNum(plan.partialMoves), moveWord(Math.round(plan.partialMoves))) : '')
+    + t('off_auto', fmtDur(capMin * 60)) + '</p>';
+  $('offlineModal').hidden = false;
+  $('offlineTake').onclick = () => applyOffline(1);
+  $('offlineDouble').onclick = () => showAd(t('ad_sleep'), () => applyOffline(2));
+}
+function applyOffline(times) {
+  for (let i = 0; i < times; i++) computeOffline(st, pendingOffline);
+  st.events.length = 0;
+  pendingOffline = null;
+  $('offlineModal').hidden = true;
+  setMode('main');
+  checkAch();
+  saveGame();
+}
+
+// ── Сохранения ──
+function saveGame() { if (!st) return; st.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, serialize(st)); } catch (e) {} }
+function loadGame() { try { const j = localStorage.getItem(SAVE_KEY); return j ? deserialize(j) : null; } catch (e) { return null; } }
+function exportSave() { return btoa(unescape(encodeURIComponent(serialize(st)))); }
+function importSave(code) { try { return deserialize(decodeURIComponent(escape(atob(code)))); } catch (e) { return null; } }
+
+// ── Запуск ──
+function init() {
+  const fresh = loadGame();
+  st = fresh || newState();
+  if (!st.rods) { attachFloor(st, st.floor); }
+  st.events.length = 0;
+  markDay();
+  document.body.dataset.theme = st.settings.theme || 'dawn';
+  // язык: выбор игрока, иначе системный (fallback — английский)
+  setLang(st.settings.lang || detectLang());
+  // страховка от пропущенных начислений: achievements за уже достигнутое выдаём сразу
+  checkAch();
+
+  buildRods();
+  const away = (Date.now() - st.lastSeen) / 1000;
+  if (away > 60 && st.up.auto >= 0) presentOffline(away);
+
+  buildDisks();
+  renderAll();
+  updateSoundIcon();
+  initDrag();
+  initKeyboard();
+  wireShop();
+  wireMenu();
+
+  $('soundBtn').addEventListener('click', () => { st.settings.sound = !st.settings.sound; Sound.init(); Sound.apply(); updateSoundIcon(); saveGame(); });
+  $('drawerBackdrop').addEventListener('click', closeDrawers);
+  $('koanBtn').addEventListener('click', () => { Sound.init(); startKoan(st); drainEvents(); });
+  $('koanExit').addEventListener('click', () => { exitKoan(st); setMode('main'); });
+  $('koanInfoBtn').addEventListener('click', () => {
+    const box = $('koanInfo');
+    box.hidden = !box.hidden;
+    box.textContent = t('koan_hint');
+  });
+
+  setInterval(() => { if (shopOpen) renderShop(); if (menuOpen) renderMenu(); renderTop(); }, 1000);
+  setInterval(saveGame, 5000);
+  window.addEventListener('beforeunload', saveGame);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+
+  requestAnimationFrame((ts) => { lastTs = ts; requestAnimationFrame(tick); });
+  if (!fresh) {
+    toast(t('welcome'), 5200); // приветствие — только для новой игры, не при каждом запуске
+  }
+}
+init();
+</script>
+</body>
+</html>
